@@ -1,61 +1,59 @@
-# Newton-Kollimation testen (Beta)
+# RC-Kollimation testen (Beta)
 
 [English](TESTING.md) · **Deutsch**
 
-Danke fürs Ausprobieren! Das Plugin ist ein **früher Testbuild**. Die Messung ist per Simulation geprüft. Das Plugin lief stabil im Linux-Fork PINS und in N.I.N.A. 3.2 unter Windows, dort aber nur in einer virtuellen Maschine mit Simulatoren (Kamera, ASCOM-Fokussierer und -Montierung). Mit echter Kamera, Fokussierer und Montierung lief es **noch nie**. Genau das sollst du prüfen.
+Danke fürs Ausprobieren! Das Plugin ist eine **frühe Testversion**. Die Messung ist in der Simulation geprüft und der Messkern gegen die JavaScript-Referenz. Das Plugin lief **noch nicht in N.I.N.A. unter Windows** und nie mit echter Kamera, echtem Fokussierer und echter Montierung. Genau das sollst du prüfen.
 
 ## Voraussetzungen
 - N.I.N.A. **3.2** unter Windows
-- Ein Newton mit Komakorrektor (ohne geht auch, ist aber ungenauer)
-- Optional ein motorischer Fokussierer. Ohne fokussierst du selbst.
+- Ein Ritchey-Chrétien (mit oder ohne Bildfeldebner; ein Reducer ist nur genähert)
+- Am besten ein Kamera-Tilter (sonst in den Optionen abwählen) und ein motorisierter Fokussierer. Ohne Fokussierer fokussierst du selbst.
+- Es lässt sich neben dem Newton-Kollimations-Plugin installieren (eigener Ordner, eigener Port 1891).
 
 ## Installation
-Am einfachsten über N.I.N.A. selbst, dann kommen neue Testversionen automatisch:
-1. **Options → General → Plugin Repositories → +** und `https://neutralenull.github.io/Newton-Star-Collimation-Aid/nina` eintragen.
-2. **Plugins → Available → Newton-Kollimation → Install**, dann N.I.N.A. neu starten.
+Über N.I.N.A. (sobald Releases veröffentlicht sind): **Optionen → Allgemein → Plugin-Repositories → +** mit `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina`, dann **Plugins → Verfügbar → RC-Kollimation → Installieren**, N.I.N.A. neu starten.
 
-Von Hand geht es auch: N.I.N.A. beenden und den Inhalt von `NewtonKollimation-…zip` (vier Dateien) nach `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Newton-Kollimation\` entpacken. Den Ordner gibt es noch nicht, einfach anlegen. Dann N.I.N.A. starten.
+Von Hand: N.I.N.A. schließen, den Inhalt von `RCKollimation-…zip` (vier Dateien) nach `%LOCALAPPDATA%\NINA\Plugins\3.0.0\RC-Kollimation\` entpacken (Ordner anlegen), N.I.N.A. starten.
 
 ## Schritt 1: Startet alles? (ohne Teleskop, 5 Minuten)
-Das ist der wichtigste Teil. Bitte jeden Punkt kurz mit „ok“ oder „Problem“ melden:
+Bitte jeden Punkt kurz mit „ok“ oder „Problem“ melden:
 
-- [ ] N.I.N.A. startet ohne Fehlermeldung.
-- [ ] Unter **Plugins → Installiert** steht „Newton-Kollimation“.
-- [ ] Die Optionsseite des Plugins öffnet sich und zeigt Brennweite, Öffnungsverhältnis und Pixelgröße samt Quelle.
-- [ ] Im Reiter **Bildaufnahme** blendet das Ring-Symbol links neben „Info“ das Dock-Panel „Newton-Kollimation“ ein. Es zeigt die Kippteller mit dem Marker „Auszug“.
-- [ ] Mit der **Simulator-Kamera** von N.I.N.A.: **Start** im Panel → es werden Bilder aufgenommen, **Stopp** beendet. N.I.N.A. bleibt dabei bedienbar.
-  - Sinnvolle Messwerte sind hier nicht zu erwarten, die Simulator-Kamera liefert keine Donuts.
-- [ ] Folgt das Panel der Sprache von N.I.N.A. (Deutsch, wenn N.I.N.A. auf Deutsch steht, sonst Englisch)?
-- [ ] Optional: Im Browser `http://localhost:1890/api/collimation/status` öffnen. Es kommt ein JSON-Text zurück. Beim ersten Mal fragt eventuell die Windows-Firewall.
+- [ ] N.I.N.A. startet ohne Fehlermeldung, auch mit installiertem Newton-Plugin.
+- [ ] Unter **Plugins → Installiert** steht „RC-Kollimation“; seine Optionsseite öffnet sich (Optik, RC-Daten, Schrauben).
+- [ ] Im Reiter **Bildaufnahme** zeigt das Symbol links neben „Info“ das Panel „RC-Kollimation“ mit den drei Platten (Haupt-, Fangspiegel, Tilter).
+- [ ] Mit der **Simulator-Kamera** von N.I.N.A.: **Start** nimmt Bilder auf, **Stopp** beendet es. N.I.N.A. bleibt bedienbar.
+- [ ] Das Panel folgt der Sprache von N.I.N.A.
+- [ ] Optional: `http://localhost:1891/api/rc-collimation/status` im Browser liefert JSON.
 
-Stürzt N.I.N.A. ab oder friert ein, ist das der wichtigste Fund überhaupt. Bitte sofort melden, mit Log (siehe unten).
+Stürzt N.I.N.A. ab oder friert ein, ist das der wichtigste Befund. Bitte mit Log melden.
 
-## Schritt 2: Am Himmel (wenn Schritt 1 klappt)
-1. Ein sternreiches Feld anfahren (Milchstraße, offener Haufen) und scharfstellen.
-2. Im Panel **Start** drücken.
-   - Mit Fokussierer läuft es **automatisch**: Zuerst tastet sich der Fokussierer an eine passende Donut-Größe heran, ausgehend von der halben Autofokus-Schrittweite aus dem Profil. Dann pendelt Phase 1 intra/extra, bis die Messung genau genug ist (etwa 1 Minute). Danach bleibt der Fokussierer zum Justieren stehen.
-   - Interessant: Findet das Herantasten die Donuts? Wie viele Schritte braucht es? Steht die Autofokus-Schrittweite in deinem Profil sinnvoll?
-   - Ohne Fokussierer selbst etwa 1–2 mm rausfahren. Nach 3 Bildern sagt das Band „durch den Fokus auf die andere Seite drehen“. Interessant: Erkennt das Plugin den Wechsel ohne Knopf? Wie lange dauert es?
-   - Ist die Montierung verbunden, aber die Nachführung aus, fragt das Plugin beim Start nach. Bitte einmal ausprobieren: Schaltet „Ja“ die Nachführung ein? Bricht „Nein“ ab?
-3. Den Schrauben-Anzeigen folgen.
-   - Beim Drehen wackelt das Bild. Das Plugin verwirft diese Bilder, erkennt die Drehung selbst und misst neu. Du musst nichts bestätigen.
-   - Ziel: Bei Haupt- und Fangspiegel steht „✓ In Toleranz“, und das Band oben wird grün („Fertig“).
-   - Das Band sagt immer, was gerade zu tun ist: amber = du bist dran, grau = nicht anfassen, grün = fertig.
-   - Den Fangspiegel am besten nach „Neu vermessen“ justieren.
-   - Nicht nach Augenmaß „den Punkt zentrieren“: Der Fangspiegel-Offset verschiebt den Schatten auch bei perfekter Justage. Bei f/3,75 ergäbe ein zentrierter Punkt etwa das 4-Fache der Toleranz.
-4. Interessant für uns:
-   - Konvergiert die Anzeige, wenn du den Empfehlungen folgst?
-   - Stimmen Drehrichtung und Schraubenbezeichnung? Die Lage von Schraube A bzw. 1 relativ zum Auszug ist in den Optionen einstellbar.
-   - Wie sieht ein Stern im Fokus danach aus?
+## Schritt 2: Schraubenlage einstellen (5 Minuten, am Teleskop)
+1. Einen hellen Stern nach innen defokussieren (intrafokal).
+2. Eine Hand an Hauptspiegel-Schraube A vor die Öffnung halten: Der Schatten im Donut zeigt, wo A im Bild liegt. Winkel notieren (0° = oben, im Uhrzeigersinn) und in den Optionen eintragen. Bei B wiederholen: Folgt B im Uhrzeigersinn?
+3. Dasselbe für die Fangspiegelschrauben (ihre Lage um die Achse) und die Tilterschrauben.
 
-## Was bitte zurückschicken
-- Welche Punkte aus Schritt 1 ok waren und welche nicht
-- **N.I.N.A.-Log** der Sitzung: `%LOCALAPPDATA%\NINA\Logs\` (die neueste Datei)
-- Screenshots vom Panel, bei Problemen gern auch von der Optionsseite
-- Teleskop (Öffnung, Brennweite, Korrektor), Kamera und Binning, Fokussierer
-- Optional für die Auswertung: ein paar intra- und extrafokale FITS-Bilder (je 2–4 s, ±1–2 mm)
+## Schritt 3: Unter dem Himmel
+1. Sternreiches Feld mit Sternen bis in die Ecken, scharfstellen, **Start**.
+   - Mit Fokussierer läuft es **automatisch**: Herantasten, dann Phase 1 abwechselnd intra/extra (etwa 1 Minute), danach bleibt der Fokussierer zum Justieren stehen.
+   - Ohne Fokussierer etwa 3 mm selbst rausfahren; nach 3 Bildern fordert das Banner auf, durch den Fokus zu drehen.
+2. Den Schraubenlisten folgen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen). Das Plugin verwirft wackelnde Bilder und startet nach jeder Drehung selbst neu.
+   - Ziel: Koma, Astigmatismus-Zentrum und Tilt zeigen „✓ In Toleranz“, das Banner wird grün.
+   - Nicht nur die Koma in der Mitte jagen: Ein RC, der in der Mitte komafrei ist, kann trotzdem dejustiert sein (das Astigmatismus-Zentrum zeigt es).
+3. Uns interessiert:
+   - Läuft die Anzeige zusammen, wenn du den Empfehlungen folgst? Wie viele Runden?
+   - Stimmen die Richtungen (wird der Wert kleiner, wenn du eine Schraube „rein“ drehst)?
+   - Ist der konstante Astigmatismus (Details) ≈ 0, oder meldet er einen verspannten Spiegel?
+   - Was zeigt „Astigmatismus des Designs … % des Modells“ (mit deinem Ebner / Reducer)?
+   - Wie sehen die Sterne in den Ecken danach aus?
+
+## Was du zurückschicken kannst
+- Die Ergebnisse von Schritt 1 und 3
+- **N.I.N.A.-Log** der Sitzung: `%LOCALAPPDATA%\NINA\Logs\` (neueste Datei)
+- Screenshots des Panels (bei Problemen auch der Optionsseite)
+- Teleskop (Öffnung, Brennweite, Ebner/Reducer), Kamera und Binning, Fokussierer, Tilter
+- Optional für die Auswertung: ein paar intra- und extrafokale FITS-Bilder (je 2–4 s, ±2–3 mm)
 
 ## Bekannte Einschränkungen
-- Nur Simulation geprüft. Echte Daten sind der nächste Schritt.
-- Die Schnittstelle auf Port 1890 hat keine Anmeldung: Jeder im lokalen Netz kann eine Messung starten und den Fokussierer bewegen. Bei Bedarf in den Optionen abschalten.
-- Die Kamera-Orientierung und der Drehsinn der Schrauben müssen in den Optionen passen. Eine automatische Kalibrierung gibt es noch nicht.
+- Nur in der Simulation geprüft; echte Daten sind der nächste Schritt.
+- Die Schnittstelle auf Port 1891 hat keine Anmeldung; bei Bedarf in den Optionen abschalten.
+- Echte Ebner und Reducer bringen eigenen Astigmatismus mit, den das Modell nicht kennt.

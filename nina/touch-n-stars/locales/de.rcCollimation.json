@@ -1,8 +1,8 @@
 {
-  "title": "Newton-Kollimation",
+  "title": "RC-Kollimation",
   "start": "Start",
   "stop": "Stopp",
-  "notReachable": "Das N.I.N.A.-Plugin „Newton-Kollimation“ ist nicht erreichbar. Ist es installiert und die HTTP-Schnittstelle aktiv?",
+  "notReachable": "Das N.I.N.A.-Plugin „RC-Kollimation“ ist nicht erreichbar. Ist es installiert und seine HTTP-Schnittstelle aktiv (Standard-Port 1891)?",
   "port": "Plugin-Port",
   "retry": "Verbinden",
   "error": "Fehler",
@@ -13,26 +13,26 @@
     "both": "beide Fokusseiten (am genauesten)",
     "two": "eine Seite, zwei Abstände",
     "single": "eine Seite, ein Abstand (Modellreferenz)",
-    "singleCal": "eine Seite, ein Abstand (kalibrierte Schattenreferenz)"
+    "singleCal": "eine Seite, ein Abstand (kalibriert)"
   },
   "frames": "Bilder",
   "turned": "Ich habe gedreht",
   "otherSide": "Andere Fokusseite",
-  "preview": "Live-Bild mit Donut-Fits",
-  "axisOffset": "Achsversatz (Hauptspiegel)",
-  "tilt": "Bildfeld-Tilt (Fangspiegel)",
-  "residualComa": "Korrektor: Restkoma",
-  "cornerFocus": "Bildfeldwölbung (Ecke)",
-  "under": "unterkorrigiert",
-  "over": "überkorrigiert",
+  "preview": "Live-Bild mit Donut-Fits, Astigmatismus-Zentrum, Koma und Tilt",
+  "coma": "Koma (Länge des Schweifs)",
+  "centre": "Astigmatismus-Zentrum",
+  "tilt": "Bildfeld-Tilt",
+  "constantAstig": "Konstanter Astigmatismus (verspannter Spiegel?)",
   "assistant": "Mess-Assistent",
-  "primary": "Hauptspiegel (von hinten)",
-  "primaryHint": "Werte sind summenfrei, der Fokus bleibt.",
-  "secondary": "Fangspiegel (von vorn)",
-  "secondaryHint": "Pro Grad kippt der Fangspiegel ca. 5× stärker als der Hauptspiegel.",
-  "measuring": "Messe …",
-  "clockwise": "↻ rechts",
-  "counterClockwise": "↺ links",
+  "primary": "Hauptspiegel",
+  "primaryHint": "Druck-/Zugschrauben-Paare, so gezeichnet, wie sie im Bild liegen. Rein = Druckschraube rein (Zugschraube vorher lösen): Der Spiegel geht dort nach vorn.",
+  "secondary": "Fangspiegel",
+  "secondaryHint": "Druck-/Zugschrauben um die Mittelschraube. Rein = der Fangspiegel geht dort nach unten, zum Hauptspiegel.",
+  "tilter": "Kamera-Tilter",
+  "tilterHint": "Rein = der Tilter drückt die Kamera dort vom Teleskop weg.",
+  "measuring": "Misst …",
+  "screwIn": "↻ rein",
+  "screwOut": "↺ raus",
   "capture": "Aufnahme",
   "defocus": "Defokus ± mm",
   "exposure": "Belichtung s",
@@ -45,17 +45,17 @@
     "default": "Standardwert – bitte setzen"
   },
   "overrideTitle": "Optik-Werte überschreiben",
-  "overrideHint": "Werte kommen aus N.I.N.A. (Profil, Kameratreiber). 0 = N.I.N.A.-Wert verwenden. Der Korrektor-Faktor rechnet die System-Brennweite des Profils auf den Spiegel zurück.",
-  "focalLength": "Brennweite Spiegel mm",
-  "fRatio": "Öffnungsverhältnis Spiegel",
+  "overrideHint": "Die Werte kommen aus N.I.N.A. (Profil, Kameratreiber). 0 = N.I.N.A.-Wert verwenden. Der Reducer-Faktor rechnet die System-Brennweite des Profils auf das RC zurück.",
+  "focalLength": "Brennweite RC mm",
+  "fRatio": "Öffnungsverhältnis RC",
   "pixelSize": "Pixelgröße µm",
-  "correctorFactor": "Korrektor-Faktor",
+  "reducerFactor": "Reducer-Faktor",
   "remeasure": "Neu vermessen",
   "workflow": "Ablauf",
   "wfAuto": "Automatisch (Vermessen → Justieren)",
   "wfManual": "Manuell (ich fahre selbst)",
   "measureProgress": "Fortschritt beim Vermessen",
-  "calibrated": "Schattenreferenz kalibriert",
+  "calibrated": "Für eine Fokusseite kalibriert",
   "apply": "Übernehmen",
   "phase": {
     "measure": "Phase 1: Vermessen {done}/{total}",
@@ -79,7 +79,8 @@
     "Messung": "Messung",
     "Belichtung": "Belichtung",
     "Sternfeld": "Sternfeld",
-    "Seeing": "Seeing"
+    "Seeing": "Seeing",
+    "Optik": "Optik"
   },
   "tips": {
     "focus": {
@@ -102,12 +103,12 @@
     },
     "meas": {
       "single": {
-        "sysTol": "Nur eine Fokusseite, ein Abstand: Der Hauptspiegel stützt sich auf die Modellreferenz für den Fangspiegelschatten (systematisch ca. ±{sys} mm bei {tol} mm Toleranz), und der Bildfeld-Tilt (Fangspiegel) ist von einer Seite nur grob bestimmbar. Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}.",
-        "sys": "Nur eine Fokusseite, ein Abstand: Der Hauptspiegel stützt sich auf die Modellreferenz für den Fangspiegelschatten (systematisch ca. ±{sys} mm), und der Bildfeld-Tilt (Fangspiegel) ist von einer Seite nur grob bestimmbar. Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}.",
-        "plain": "Nur eine Fokusseite, ein Abstand: Der Hauptspiegel stützt sich auf die Modellreferenz für den Fangspiegelschatten, und der Bildfeld-Tilt (Fangspiegel) ist von einer Seite nur grob bestimmbar. Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}."
+        "sysTol": "Nur eine Fokusseite, ein Abstand: Die Koma stützt sich auf die Modellreferenz für den Schatten der Fangspiegelblende (systematisch ca. ±{sys} µm bei {tol} µm Toleranz). Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}.",
+        "sys": "Nur eine Fokusseite, ein Abstand: Die Koma stützt sich auf die Modellreferenz für den Schatten der Fangspiegelblende (systematisch ca. ±{sys} µm). Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}.",
+        "plain": "Nur eine Fokusseite, ein Abstand: Die Koma stützt sich auf die Modellreferenz für den Schatten der Fangspiegelblende. Am besten einmal durch den Fokus auf die andere Seite; alternativ ein zweiter Abstand auf dieser Seite, z. B. {second}."
       },
-      "singleCal": "Eine Fokusseite mit kalibrierter Schattenreferenz: Der Hauptspiegel wird fast so genau gemessen wie mit beiden Seiten. Der Bildfeld-Tilt (Fangspiegel) ist von einer Seite nur grob bestimmbar – den Fangspiegel nach „Neu vermessen“ (beide Seiten) justieren.",
-      "two": "Zwei Abstände auf einer Seite: Hauptspiegel ohne Modellreferenz. Für den Fangspiegel-Tilt bringt die andere Fokusseite noch etwa Faktor 2.",
+      "singleCal": "Eine Fokusseite mit kalibrierter Schattenreferenz: Koma und Astigmatismus werden fast so genau gemessen wie mit beiden Seiten. Nach dem Justieren einmal „Neu vermessen“ (beide Seiten).",
+      "two": "Zwei Abstände auf einer Seite: Koma ohne Modellreferenz. Die andere Fokusseite macht die Messung noch genauer.",
       "both": "Beide Fokusseiten im Messfenster: höchste Genauigkeit."
     },
     "exp": {
@@ -121,6 +122,10 @@
     },
     "seeing": {
       "scatter": "Die Einzelmessungen streuen stark. Länger mitteln; bleibt die Streuung über Minuten, ist der Spiegel vermutlich noch nicht ausgekühlt."
+    },
+    "optics": {
+      "astig": "Über das ganze Feld gleicher Astigmatismus ({amount} µm, Toleranz {tol} µm). Das ist kein Justierfehler: Meist ist ein Spiegel im Halter verspannt (Halteklammern, Zugschrauben zu fest) oder selbst astigmatisch. Die Justierung kann ihn nicht beheben.",
+      "radialComa": "Koma, die zum Rand hin wächst ({amount} µm in der Ecke): Der Flattener/Reducer sitzt nicht im richtigen Abstand zum Sensor. Das ist kein Justierfehler; den Abstand mit Distanzringen anpassen."
     }
   }
 }

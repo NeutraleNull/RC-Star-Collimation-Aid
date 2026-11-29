@@ -1,12 +1,12 @@
-// Client for the HTTP interface of the N.I.N.A. plugin "Newton-Kollimation".
-// The plugin runs its own small HTTP server (default port 1890) on the N.I.N.A. PC, like Perihelion
-// does on 1899. Host = the host Touch 'N' Stars is connected to; the port can be changed in the view.
+// Client for the HTTP interface of the N.I.N.A. plugin "RC-Kollimation".
+// The plugin runs its own small HTTP server (default port 1891; the Newton plugin uses 1890) on the N.I.N.A. PC,
+// like Perihelion does on 1899. Host = the host Touch 'N' Stars is connected to; the port can be changed in the view.
 import axios from 'axios';
 import i18n from '@/i18n';
 import { getUrls } from '@/services/api/core';
 
-const PORT_KEY = 'newtonCollimationPort';
-export const DEFAULT_PORT = 1890;
+const PORT_KEY = 'rcCollimationPort';
+export const DEFAULT_PORT = 1891;
 
 export function getPort() {
   const v = parseInt(localStorage.getItem(PORT_KEY), 10);
@@ -21,7 +21,7 @@ export function baseUrl() {
   const { PLUGINSERVER_URL } = getUrls();
   const url = new URL(PLUGINSERVER_URL);
   url.port = String(getPort());
-  return `${url.origin}/api/collimation`;
+  return `${url.origin}/api/rc-collimation`;
 }
 
 // Language of the plugin's own texts (status line, tip fallback texts, number format of tip parameters):
@@ -44,7 +44,7 @@ export const collimationClient = {
   stop: () => http.post(`${baseUrl()}/stop`).then((r) => r.data),
   reset: () => http.post(`${baseUrl()}/reset`).then((r) => r.data),
   flip: () => http.post(`${baseUrl()}/flip`).then((r) => r.data),
-  // automatic workflow: phase 1 again (both focus sides, new shadow calibration)
+  // automatic workflow: phase 1 again (both focus sides, new calibration)
   remeasure: () => http.post(`${baseUrl()}/remeasure`).then((r) => r.data),
   applyTip: (index) => http.post(`${baseUrl()}/tip/${index}`).then((r) => r.data),
   previewUrl: (frameNo) => `${baseUrl()}/preview.png?f=${frameNo}`,

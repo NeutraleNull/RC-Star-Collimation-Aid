@@ -23,7 +23,7 @@ export default {
       pluginStore.addPluginNavigationItem(metadata.id, {
         path: currentPlugin.pluginPath,
         icon: markRaw(CollimationIcon),
-        title: i18n.global.t('plugins.newtonCollimation.title'),
+        title: i18n.global.t('plugins.rcCollimation.title'),
       });
     }
   },

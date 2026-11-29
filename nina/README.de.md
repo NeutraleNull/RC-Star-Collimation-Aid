@@ -1,123 +1,82 @@
-# N.I.N.A.-Plugin „Newton-Kollimation“
+# N.I.N.A.-Plugin „RC-Kollimation“
 
 [English](README.md) · **Deutsch**
 
-Kollimiert einen Newton (Haupt- und Fangspiegel) anhand defokussierter Sterne im Live-Bild der Astrokamera und zeigt die nötigen Schraubendrehungen in Grad – live, während du drehst. Für **N.I.N.A. 3.2** (stabil, .NET 8).
+Justiert einen Ritchey-Chrétien (Haupt-, Fangspiegel und Kamera-Tilter) an defokussierten Sternen im Live-Bild der Astrokamera und zeigt die nötigen Schraubendrehungen in Grad – live, während du drehst. Für **N.I.N.A. 3.2** (stabil, .NET 8). Es hat eine eigene Identität (GUID, Plugin-Ordner `RC-Kollimation`, HTTP-Port 1891) und läuft neben dem Newton-Plugin.
 
-> **Stand: Testversion.** Der Messkern ist gegen die JavaScript-Referenz getestet. Das Plugin lief in N.I.N.A. 3.2 unter Windows mit Simulatoren (Kamera, ASCOM-Fokussierer und -Montierung), aber noch nicht an einem echten Teleskop.
+> **Stand: Testversion.** Der Messkern ist gegen die JavaScript-Referenz getestet und das Plugin baut, es lief aber noch nicht in N.I.N.A. unter Windows und noch nicht an einem echten Teleskop.
 
 ## Installation
 
-**Mit automatischen Updates:** in N.I.N.A. unter **Options → General → Plugin Repositories → +** die Adresse `https://neutralenull.github.io/Newton-Star-Collimation-Aid/nina` eintragen, dann **Plugins → Available → Newton-Kollimation → Install** und N.I.N.A. neu starten. Die Quelle liefert das Manifest des neuesten Releases (`pages.yml`). N.I.N.A. zeigt neue Versionen dort mit einem Update-Knopf an.
+**Mit automatischen Updates** (sobald Releases veröffentlicht sind): in N.I.N.A. unter **Optionen → Allgemein → Plugin-Repositories → +** die Adresse `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina` eintragen, dann **Plugins → Verfügbar → RC-Kollimation → Installieren** und N.I.N.A. neu starten.
 
 **Von Hand:**
-1. ZIP `NewtonKollimation-X.Y.Z.zip` aus den [Releases](https://github.com/NeutraleNull/Newton-Star-Collimation-Aid/releases) laden.
-2. Inhalt nach `%LOCALAPPDATA%\NINA\Plugins\3.0.0\Newton-Kollimation\` entpacken.
-3. N.I.N.A. neu starten. Das Dock-Panel **Newton-Kollimation** blendet im Bildaufnahme-Reiter das Ring-Symbol links neben „Info“ ein.
+1. `RCKollimation-X.Y.Z.zip` aus den [Releases](https://github.com/NeutraleNull/RC-Star-Collimation-Aid/releases) laden (oder das CI-Artefakt „RC-Kollimation-ci-…“).
+2. Den Inhalt nach `%LOCALAPPDATA%\NINA\Plugins\3.0.0\RC-Kollimation\` entpacken.
+3. N.I.N.A. neu starten. Im Reiter Bildaufnahme zeigt das Symbol links neben „Info“ das Panel **RC-Kollimation**.
 
-Jeder Build der CI steht zusätzlich als Artefakt bereit (Actions → CI → „Newton-Kollimation-ci-…“).
+Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 
-Testanleitung für Beta-Tester (was prüfen, was zurückschicken): [TESTEN.md](TESTEN.md).
+## Einrichten (Plugins → RC-Kollimation)
 
-## Einrichten (Plugins → Newton-Kollimation)
-
-- **Optik kommt aus N.I.N.A.:** Brennweite und Öffnungsverhältnis aus dem Profil (Teleskop), Pixelgröße aus dem Kameratreiber. Jeder Wert ist überschreibbar (0 = N.I.N.A.-Wert). Enthält das Profil die System-Brennweite mit Reducer/Korrektor, rechnet der **Korrektor-Faktor** (z. B. 0,95 oder 1,15) auf den Spiegel zurück. Ein paar Prozent Genauigkeit reichen: Fehler verändern nur die Größe der Korrektur, nicht den Zielpunkt. Das Panel zeigt die verwendeten Werte samt Quelle und warnt, wenn Standardwerte einspringen.
-- **Geometrie:** Fangspiegel-Kleinachse, Abstand Fangspiegel–Fokus (entlang Auszug), Tubus- und Auszugradius, Komakorrektor ja/nein, Kameradrehung.
-- **Schrauben:** Radius, Gewindesteigung, Lage von Schraube A (Hauptspiegel) bzw. 1 (Fangspiegel) in Grad ab Okularauszug, Drehsinn. Die Lage ist **nicht genormt**: Hauptspiegel von hinten gesehen, + = im Uhrzeigersinn; Fangspiegel von vorn gesehen, + = gegen den Uhrzeigersinn; 0° = Richtung Okularauszug. So einstellen, dass die Beschriftung im Panel zum eigenen Teleskop passt. Die Spiegelbilder im Panel zeigen den Auszug als ▼-Marke „Auszug“ auf dem gestrichelten Ring.
-- **Fokussierer:** Richtung („steigende Schritte = rausfahren“).
-- **HTTP-Schnittstelle** an/aus und Port (Standard 1890); Änderungen wirken sofort.
-- **Sprache:** Panel, Optionsseite, Statuszeilen und Tipps folgen der Sprache von N.I.N.A. (Optionen → Allgemein → Sprache): Deutsch, wenn sie deutsch ist, sonst Englisch; Zahlen mit Komma bzw. Punkt.
+- **Optik aus N.I.N.A.:** Brennweite und Öffnungsverhältnis aus dem Profil, Pixelgröße aus dem Kameratreiber; jeder Wert lässt sich überschreiben (0 = N.I.N.A.). Mit Reducer rechnet der **Reducer-Faktor** (z. B. 0,8) die System-Brennweite auf das RC zurück (Näherung: reiner Maßstab).
+- **RC-Daten** (0 = typischer Wert aus der Öffnung): Brennweite des Hauptspiegels (3 × Öffnung), Backfokus vom Hauptspiegel-Scheitel bis zur Bildebene (1,1 × Öffnung), Durchmesser der Fangspiegelblende (46 %), Drehpunkte von Fangspiegel (Spitze der Mittelschraube, 20 mm hinter der Fläche) und Hauptspiegelzelle (25 mm), Bildfeldebner ja/nein. Sie müssen nicht genau sein: 15 mm am Drehpunkt oder 3 % in einer Brennweite kosten wenige Prozent pro Justierrunde.
+- **Schrauben, so wie sie im Bild liegen.** Für Hauptspiegel (A, B, C), Fangspiegel (1, 2, 3) und Tilter (I, II, III): Abstand von der Mitte, Gewindesteigung, Winkel der ersten Schraube im Bild (0° = oben, im Uhrzeigersinn) und ob die anderen im Uhrzeigersinn folgen. Ohne Tilter „Kamera-Tilter vorhanden“ abwählen: Dann nehmen die Spiegel den Tilt heraus, soweit Koma und Astigmatismus es erlauben.
+  - **Handtest:** nach innen defokussieren (intrafokal), eine Hand an Schraube A vor die Öffnung halten: Der Schatten erscheint in den Donuts in Richtung A. Winkel notieren, für B wiederholen, um die Reihenfolge zu sehen. Das klappt genauso für die Fangspiegel- und die Tilterschrauben (Richtung um die Achse). Ein gespiegeltes Kamerabild ist mit denselben zwei Einstellungen erfasst.
+- **Fokussierer:** „steigende Schritte = rausfahren“.
+- **Seeing** für den Assistenten; **Toleranzen ausgelegt für Seeing** (Standard 2″).
+- **HTTP-Schnittstelle** an/aus und Port (Standard **1891**); Änderungen wirken sofort.
+- **Sprache:** Panel, Optionen, Statuszeilen und Tipps folgen der Sprache von N.I.N.A. (Deutsch oder Englisch).
 
 ## Bedienung
 
-1. Sternreiches Feld anfahren (Milchstraße, offener Haufen), scharfstellen.
-2. Ablauf wählen und **Start** im Dock-Panel. Ist eine Montierung verbunden, die nicht nachführt, fragt das Plugin, ob es die Nachführung einschalten soll (Ja: einschalten und starten, Nein: nicht starten). Über die HTTP-Schnittstelle gestartet, wird stattdessen abgelehnt.
-   - **Automatisch (Vermessen → Justieren)**, Standard, braucht einen verbundenen Fokussierer. Die aktuelle Position gilt als Fokus-Null.
-     - *Herantasten:*
-       - Der Fokussierer fährt zuerst die halbe Autofokus-Schrittweite aus dem N.I.N.A.-Profil vom Fokus weg und verdoppelt, bis Donuts messbar sind.
-       - Aus der gemessenen Donut-Größe lernt das Plugin, wie viel Defokus ein Schritt bewirkt. Die Schrittweite aus dem Treiber dient nur als erste Schätzung.
-       - Sind die Donuts zu klein oder zu groß, übernimmt der Ablauf in Phase 1 selbst den Defokus-Vorschlag des Assistenten.
-     - *Phase 1 – Vermessen:* Der Fokussierer pendelt zwischen +Defokus und −Defokus (die Seite mit weniger brauchbaren Bildern zuerst). Die Phase endet, sobald beide Seiten mindestens 4 Bilder haben und C und T auf ein Viertel ihrer Toleranz bekannt sind, spätestens bei 12 Bildern je Seite. Die Fortschrittsanzeige schätzt die nötige Bildzahl aus den aktuellen Fehlern. Dabei wird die **Schattenreferenz kalibriert** (Hinweis im Panel).
-     - *Phase 2 – Justieren:* Der Fokussierer bleibt auf der Startseite (extrafokal). Jede Schraubendrehung zeigt schnell ein neues Ergebnis: einseitig gemessen, mit kalibrierter Schattenreferenz. Ist das Teleskop 3 Bilder lang ruhig, wird die andere Fokusseite nachgemessen („Teleskop ruhig: andere Fokusseite wird nachgemessen“), weil der Bildfeld-Tilt einseitig nur grob bestimmbar ist. Beim nächsten Wackeln kehrt der Fokussierer sofort zurück.
-     - **„Neu vermessen“** startet Phase 1 neu (gleicher Abstand, gleiche Seite); ein neuer Defokus (Feld oder Assistent) ebenso.
-   - **Manuell (ich fahre selbst):** Du fährst den Fokussierer; das Plugin liest die Position relativ zur Fokus-Null. „Andere Fokusseite“ spiegelt die Position durch den Fokus.
-   - **Ohne Fokussierer:** Du defokussierst von Hand. Nach 3 Bildern sagt das Band, dass du durch den Fokus auf die andere Seite drehen sollst. Das Plugin erkennt den Wechsel selbst am Bild (Parallaxe des Fangspiegelschattens, siehe `docs/methode.md`), einen Knopf braucht es nicht. Ohne Komakorrektor ist die Erkennung unsicherer: Dort gibt es den Knopf „Andere Fokusseite“ weiterhin.
-   - **Vertauschte Seiten:** Hast du zuerst nach innen statt nach außen defokussiert, oder fährt der Fokussierer bei steigenden Schritten nach innen, erkennt das die beidseitige Messung, rechnet richtig weiter und meldet es (beim Fokussierer: Option „steigende Schritte = rausfahren“ prüfen).
-3. Schrauben nach Anzeige drehen. Die **Wackelsperre** passt auf:
-   - Bilder, in denen das Teleskop wackelt (Sternfeld versetzt oder Ränder in einer gemeinsamen Richtung verschmiert), werden verworfen: „Teleskop wackelt – Bild verworfen (…)“, danach „warte auf Ruhe (n/2)“, dann „Teleskop ruhig“.
-   - Steht das Sternfeld nach der Beruhigung mehr als 6″ woanders als vorher (eine Schraube wurde gedreht), beginnt das Messfenster automatisch neu: „Bewegung erkannt – Messung neu gestartet“. Du musst nichts bestätigen, einfach drehen und warten.
-4. Der **Mess-Assistent** sagt, ob weiter rein oder raus gefahren, länger oder kürzer belichtet oder (manuell) die Fokusseite gewechselt werden soll; „Übernehmen“ setzt den Vorschlag.
+1. Ein sternreiches Feld mit Sternen bis in die Ecken anfahren, scharfstellen, **Start** drücken. Führt die Montierung nicht nach, fragt das Plugin, ob es die Nachführung einschalten soll.
+2. **Automatischer Ablauf** (braucht einen Fokussierer): Der Fokussierer tastet sich an die Donutgröße heran, dann fährt **Phase 1** abwechselnd auf ±Defokus (Standard ±3 mm, der Assistent korrigiert ihn), bis Koma, Astigmatismus-Zentrum und Tilt auf ein Viertel ihrer Toleranz bekannt sind, und kalibriert die Referenz für eine Seite. **Phase 2** lässt den Fokussierer extrafokal stehen, während du drehst; ist das Teleskop 3 Bilder lang ruhig, wird die andere Seite nachgemessen. „Neu vermessen“ startet Phase 1 neu.
+3. **Manuell / ohne Fokussierer:** Du defokussierst von Hand; nach 3 Bildern fordert dich das Banner auf, durch den Fokus zu drehen. Das Plugin liest die Seite aus dem Bild (Parallaxe des Blendenschattens; ein RC hat keine feldlineare Koma, deshalb klappt das bei jedem Defokus). Vertauschte Seiten werden erkannt und korrigiert.
+4. Schrauben nach der Liste drehen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen): Der Hauptspiegel geht dort zum Fangspiegel, der Fangspiegel zum Hauptspiegel, der Tilter drückt die Kamera weg. Der **Wackelschutz** verwirft Bilder, solange das Teleskop schwingt, und startet das Fenster nach einem Feldsprung neu.
 
-**Das Panel** zeigt beim Justieren nur das Nötige:
-- **Oben:** die vier Schritte (Vorbereiten, Vermessen, Justieren, Bestätigen) und darunter **ein Band**, das sagt, was jetzt zu tun ist:
-  - **amber:** du bist dran (Start, auf die andere Fokusseite drehen, Schrauben drehen),
-  - **grau:** nicht anfassen, das Plugin misst (mit Fortschritt),
-  - **grün:** fertig, beide Spiegel in Toleranz.
-- Darunter klein: Bildnummer, was gerade passiert (belichten, Fokussierer fährt, auswerten) und der Zustand der Wackelsperre.
-- **Haupt- und Fangspiegel nebeneinander:** jeweils „✓ In Toleranz“ oder die Abweichung mit Vielfachem der Toleranz (z. B. „0,62 mm · 1,4× Toleranz“), dazu Kippteller (Auszugs-Marke) und Schraubenliste (Grad, Richtung, Unsicherheit).
-- **Assistent:** nur die Tipps mit Handlungsbedarf.
-- **„Details“** (eingeklappt): Vorschau mit Donut-Fits, Achsversatz C und Bildfeld-Tilt T mit Toleranz, Restkoma des Korrektors, Bildfeldwölbung, Messmodus, Optikwerte und alle Tipps.
+**Das Panel:** Schrittleiste und ein Banner (bernstein: du bist dran, grau: Finger weg, grün: fertig), die Vorschau (Donut-Fits mit Elliptizitätsstrichen, Astigmatismus-Zentrum mit Toleranzkreis, Koma- und Tilt-Pfeil), die drei Urteile (Koma in Bogensekunden Schweiflänge, Astigmatismus-Zentrum in mm, Tilt in mrad, jeweils mit ✓ oder dem Vielfachen der Toleranz), darunter Haupt-, Fangspiegel und Tilter nebeneinander mit Platte und Schraubenliste, und die Tipps, die etwas verlangen. „Details“ enthält alle Werte: Koma, Zentrum, Tilt mit Toleranzen, konstanter Astigmatismus (verspannter Spiegel?), Astigmatismus des Designs gemessen gegen Modell, Bildfeldwölbung, Messmodus, Optik und alle Tipps.
 
 ## HTTP-Schnittstelle (Touch 'N' Stars, Tablet, Browser)
 
-Eigener kleiner Server auf Port **1890** (ohne Abhängigkeiten und URL-Reservierung, mit CORS, abschaltbar). Beim ersten Start fragt die Windows-Firewall eventuell nach einer Freigabe.
+Eigener Server auf Port **1891** (CORS, ohne Abhängigkeiten, abschaltbar).
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/collimation/info` | Name, Plugin- und API-Version (`apiVersion` 2) |
-| GET | `/api/collimation/status?lang=de\|en` | letztes Messergebnis (JSON); Texte in `lang`, ohne Angabe in der Plugin-Sprache |
-| GET | `/api/collimation/events?lang=de\|en` | Server-Sent Events, je Bild sowie bei Start/Stopp ein `result` (gleicher Inhalt wie `status`) |
-| GET | `/api/collimation/preview.png` | Vorschau mit Donut-Fits |
-| GET / POST | `/api/collimation/settings` | `defocusMM`, `exposureSeconds`, `workflow` (0 automatisch, 1 manuell; alter Name `focusPlan` wird weiter angenommen und gemeldet), `binning`, `manualDefocusMM`, `focalLengthOverride`, `fRatioOverride`, `pixelSizeOverride` (0 = N.I.N.A.), `correctorFactor` |
-| POST | `/api/collimation/start`, `stop`, `reset`, `flip` | Messung steuern; `reset` verwirft das Messfenster (sonst erkennt die Wackelsperre Drehungen selbst); `flip` nur im manuellen Ablauf wirksam |
-| POST | `/api/collimation/remeasure` | „Neu vermessen“: Phase 1 des automatischen Ablaufs neu starten |
-| POST | `/api/collimation/tip/{index}` | Vorschlag des Assistenten übernehmen |
+| GET | `/api/rc-collimation/info` | Name, Plugin- und API-Version (`apiVersion` 1) |
+| GET | `/api/rc-collimation/status?lang=de\|en` | letztes Ergebnis (JSON) |
+| GET | `/api/rc-collimation/events?lang=de\|en` | Server-Sent Events, ein `result` pro Bild |
+| GET | `/api/rc-collimation/preview.png` | Vorschau mit Donut-Fits |
+| GET / POST | `/api/rc-collimation/settings` | `defocusMM`, `exposureSeconds`, `workflow` (0 automatisch, 1 manuell), `binning`, `manualDefocusMM`, `focalLengthOverride`, `fRatioOverride`, `pixelSizeOverride` (0 = N.I.N.A.), `reducerFactor` |
+| POST | `/api/rc-collimation/start`, `stop`, `reset`, `flip`, `remeasure` | Steuerung |
+| POST | `/api/rc-collimation/tip/{index}` | Vorschlag des Assistenten übernehmen |
 
 Wichtige Felder in `status`:
 
 | Feld | Inhalt |
 |---|---|
-| `comaFreePointMM {u,v,eu,ev,length}`, `toleranceMM` | Achsversatz C (Hauptspiegel) und Toleranz |
-| `focalPlaneTiltMrad {u,v,eu,ev,length}`, `toleranceMrad` | Bildfeld-Tilt T (Fangspiegel) |
-| `measMode`, `calibrationUsed` | `both` / `two` / `single`; ob die einseitige Messung die kalibrierte Schattenreferenz benutzt hat |
-| `corrector {residualComa, residualComaErr, cornerDefocusUm}` | Restkoma des Korrektors, Bildfeldwölbung |
-| `optics {focalLengthMM, fRatio, apertureMM, pixelSizeUm, …Source, usesDefaults}` | verwendete Optikwerte und Quelle |
-| `stats {donuts, blobs, saturated, medianRadiusPx, ringSNR, edgeWidthPx, edgeSmearPx}` | Bildstatistik (Randbreite und gemeinsame Verschmierung für die Wackelsperre) |
-| `stability {state, settled, needed, shiftArcsec, reason, reset, accepted, recentReset}` | `state` = `stable`/`disturbed`/`settling`; `reason` = `shift`/`smear`/`null`; `reset` = in diesem Bild neu gestartet, `recentReset` = in den letzten Bildern |
-| `workflow {mode, phase, progress {done,total}, refining, calibrated, calErr, distanceMM, home}` | `mode` = `auto`/`manual`; `phase` = `measure`/`adjust`/`null`; `progress` nur in Phase 1 |
-| `advice.primary[]`, `advice.secondary[]` | `{label, deg, errDeg, turns, mm, quiet}` |
-| `tips[]` | `{index, id, area, level, params, text, actionLabel}`; `id` stabil (z. B. `focus.tooSmall`, `meas.singleCal`), `params` vorformatiert in `lang` (plus `outwards` als Wahrheitswert), `area` bleibt der deutsche Code (`Fokus`, `Messung`, `Belichtung`, `Sternfeld`, `Seeing`), `actionLabel` = Knopftext oder `null` |
+| `comaUm {u,v,eu,ev,length}`, `comaToleranceUm`, `comaArcsec`, `comaToleranceArcsec` | feldkonstante Koma als Lochversatz (µm) und als Länge des Komaschweifs (″) |
+| `astigmatismCentreMM {…}`, `astigmatismToleranceMM`, `astigmatismNodesMM[]` | Astigmatismus-Zentrum und seine zwei Nullstellen auf dem Sensor |
+| `focalPlaneTiltMrad {…}`, `toleranceMrad` | Bildfeld-Tilt |
+| `diagnostics {constantAstigmatismUm, constantAstigmatismErrUm, designAstigmatismRatio, radialComaCornerUm, cornerDefocusUm}` | was die Justierung nicht beheben kann, und Kontrollen des Modells |
+| `advice {primary[], secondary[], tilter[], target}` | `{label, deg, errDeg, turns, mm, quiet}`; positive Grad = Druckschraube rein; `tilter` ist ohne Tilter `null` |
+| `measMode`, `calibrationUsed`, `optics`, `stats`, `stability`, `workflow`, `tips[]` | wie beim Newton-Plugin |
 
-### Advanced API und Message-Broker
-
-- **N.I.N.A. Advanced API** ([ninaAPI](https://github.com/christian-photo/ninaAPI)): Ist das Plugin installiert und sein Server aktiv, sendet Newton-Kollimation je ausgewertetem Bild das WebSocket-Ereignis `NEWTON-COLLIMATION-RESULT` (über `/v2/socket`, wie die eigenen Ereignisse der Advanced API: `Response = {Event, FrameNo, Running, FocusMM, MeasMode, ComaFreePointMM, AxisOffsetMM, ToleranceMM, FieldTiltMrad, FieldTiltLengthMrad, ToleranceMrad, Stability, StabilityReason, MeasurementRestarted, Workflow, Phase, Refining, Calibrated, PrimaryDeg[], SecondaryDeg[], PrimaryLabels[], SecondaryLabels[]}`).
-  - Angebunden per Reflection, ohne Abhängigkeit: `ninaAPI.WebService.V2.WebSocketV2.SendEvent(HttpResponse)` mit `ninaAPI.Utility.HttpResponse { Type = "Socket", Response = Hashtable }`; `IsAvailable` wird vorher abgefragt. Nicht `SendAndAddEvent` (das hängt jedes Ereignis an eine unbegrenzte Historie).
-  - Höchstens ein Ereignis je Bild, nie zwei gleichzeitig unterwegs, außerhalb des UI-Threads. Jeder Fehler wird einmal geloggt und schaltet die Brücke ab; ohne Advanced API passiert nichts (erneute Suche einmal pro Minute).
-  - **Geprüft:** Typ- und Membernamen gegen den Quelltext (main, Stand 28.11.2026). **Nicht geprüft:** mit laufender Advanced API in N.I.N.A.
-- **N.I.N.A.-Message-Broker** (`IMessageBroker`, NINA.Plugin 3.2): dasselbe kompakte Ergebnis (ohne `Event`) unter dem Thema `NewtonCollimation_Result`, falls N.I.N.A. den Broker bereitstellt (optionaler MEF-Import). Nicht in N.I.N.A. geprüft.
+- **Advanced API** (ninaAPI): WebSocket-Ereignis `RC-COLLIMATION-RESULT` pro Bild (`ComaUm`, `AstigmatismCentreMM`, `FieldTiltMrad` mit Längen und Toleranzen, `PrimaryDeg[]`, `SecondaryDeg[]`, `TilterDeg[]`, Beschriftungen, Wackelschutz, Ablauf).
+- **Message-Broker:** Thema `RcCollimation_Result`.
 
 ## Entwicklung
 
 | Projekt | Inhalt |
 |---|---|
-| `src/CollimationRC.Core` | Messkern ohne N.I.N.A.-Abhängigkeit (net8.0): Optikmodell, Donut-Analyse (inkl. Randbreite), Feldmodelle, Solver (inkl. Schattenkalibrierung), Wackelsperre (`Stability/`), Assistent (DE/EN), `CollimationSession`, `CollimationWorkflow`, Auflösung der Optikwerte, HTTP-Server mit Routen und Status-JSON (`Http/`) |
-| `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Dock-Panel mit Messschleife, Texte DE/EN (`Strings.cs`), Einstellungen pro Profil, Anbindung des HTTP-Servers, Advanced-API-Brücke und Message-Broker (`Api/`) |
-| `tests/CollimationRC.Core.Tests` | xUnit: Kreuzvergleich mit der JS-Referenz, Randfälle, Optikwerte |
-| `touch-n-stars/` | Plugin-Seite für Touch 'N' Stars, siehe [touch-n-stars/README.de.md](touch-n-stars/README.de.md) |
-
-Bauen (Linux oder Windows, .NET 10 SDK; WPF wird dank `EnableWindowsTargeting` auch unter Linux kompiliert). Das Ergebnis liegt in `dist/Newton-Kollimation/` – nur die eigenen Assemblies:
+| `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
+| `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
+| `tests/CollimationRC.Core.Tests` | xUnit, 90 Tests |
+| `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash
 dotnet build -c Release
 ```
-
-Unter Windows direkt in N.I.N.A. installieren:
-
-```bash
-dotnet build -c Release -p:InstallToNina=true
-```
-
-Tests – zuerst die Testbilder aus der JS-Referenz erzeugen (ca. 15 s), dann testen:
 
 ```bash
 node ../experiments/09_export_fixtures.mjs
@@ -127,26 +86,11 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-Geprüft werden (77 Tests):
+Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz, das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
 
-- das Optikmodell (C, H, T, Parallaxen- und Jacobi-Matrix identisch zu JS);
-- die Messpipeline für alle drei Messpläne gegen die JS-Ergebnisse (`measure()` aus `core/session.js`): gleiche Donut-Anzahl, C auf 0,01 mm, T auf 0,03 mrad, eC und eT auf 5 %, C innerhalb der Toleranz zur Wahrheit;
-- die Wackelsperre (ruhige Folge, verschmiertes Bild, Feldsprung mit Neustart, Feldversatz mit fehlenden/zusätzlichen Sternen, echte Bilder mit verschobenem Feld);
-- die Schattenkalibrierung (synthetisch und mit beiden Fokusseiten der Testbilder, danach einseitig kalibriert innerhalb der Toleranz);
-- der Ablauf (Pendeln in Phase 1, adaptives Ende, Phase 2 mit Nachmessen, Neu vermessen, neuer Abstand);
-- der Assistent (stabile IDs, DE/EN mit Komma bzw. Punkt, `meas.singleCal`, Rundung wie JS `toFixed`);
-- Randfälle (leerer Himmel, Aufnahme im Fokus, flacher Hintergrund, Sättigung), Schraubenumrechnung, Optikwerte;
-- HTTP-Parser und -Antworten sowie der Server über eine echte Loopback-Verbindung (`?lang=en`, `remeasure`, `workflow`/`focusPlan`, Tipps, SSE je Sprache).
+## Offen
 
-Releases baut `.github/workflows/release.yml`: Tag `vX.Y.Z` pushen oder den Workflow mit Version starten. Die Version wird per `-p:Version=X.Y.Z` eingesetzt; das Release enthält das ZIP und `manifest.json` für das [N.I.N.A.-Plugin-Verzeichnis](https://github.com/isbeorn/nina.plugin.manifests) (Metadaten aus `Properties/AssemblyInfo.cs`).
-
-Für N.I.N.A. 3.3 (Nightly, .NET 10): in `Directory.Build.props` `NinaPackageVersion` auf `3.3.0.1060-nightly` setzen und im Plugin-Projekt `net10.0-windows` eintragen.
-
-## Offene Punkte
-
-- **Test mit echter Hardware unter Windows:** Messschleife mit echter Kamera und Fokussierer (beide Phasen, Nachmessen, Rückfahrt in den Fokus), Firewall-Freigabe für Port 1890. Mit Simulatoren geprüft sind: Dock-Panel und Optionsseite auf Deutsch und Englisch, Messschleife, automatischer Ablauf mit ASCOM-Fokussierer, Seitenerkennung ohne Fokussierer, Nachführ-Abfrage sowie Installation und Update über die eigene Plugin-Quelle (auch von der veröffentlichten Adresse und dem Release).
-- **Validierung an echten Daten:** intra-/extrafokale FITS-Serien vom eigenen Newton (siehe `../docs/methode.md`); Schwellen der Wackelsperre (3″/6″, 0,3 px) an echten Montierungen prüfen.
-- **Fokussierer-Spiel (Backlash)** beim automatischen Pendeln: ggf. immer aus derselben Richtung anfahren.
-- **Kamera-Orientierung und Drehsinn** per Kalibrierdrehung lernen statt sie einzugeben.
-- **Advanced API und Message-Broker** mit laufendem N.I.N.A. prüfen (Ereignis kommt an, kein Fehler im Log).
-- **Sicherheit:** Die HTTP-Schnittstelle hat keine Authentifizierung – jeder im LAN (auch eine Webseite in einem Browser im LAN) kann eine Messung starten und den Fokussierer bewegen. Bei Bedarf Origin-Prüfung oder Token nachrüsten; sonst die Schnittstelle abschalten, wenn sie nicht gebraucht wird.
+- **Erster Lauf in N.I.N.A. unter Windows** (Simulatoren: Kamera im Verzeichnismodus, ASCOM-Fokussierer und -Montierung), danach an einem echten RC.
+- **Prüfung an echten Daten:** intra/extra-FITS-Serien, vor und nach einer verstellten Schraube.
+- Echte Ebner und Reducer (eigener Astigmatismus, Maßstab), verspannte Spiegel.
+- **Sicherheit:** Die HTTP-Schnittstelle hat keine Anmeldung; abschalten, wenn sie nicht gebraucht wird.

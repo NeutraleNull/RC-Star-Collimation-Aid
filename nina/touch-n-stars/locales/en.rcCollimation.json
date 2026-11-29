@@ -1,8 +1,8 @@
 {
-  "title": "Newton Collimation",
+  "title": "RC Collimation",
   "start": "Start",
   "stop": "Stop",
-  "notReachable": "The N.I.N.A. plugin \"Newton-Kollimation\" is not reachable. Is it installed and is its HTTP interface enabled?",
+  "notReachable": "The N.I.N.A. plugin \"RC-Kollimation\" is not reachable. Is it installed and is its HTTP interface enabled (default port 1891)?",
   "port": "Plugin port",
   "retry": "Connect",
   "error": "Error",
@@ -13,26 +13,26 @@
     "both": "both sides of focus (most accurate)",
     "two": "one side, two distances",
     "single": "one side, one distance (model reference)",
-    "singleCal": "one side, one distance (calibrated shadow reference)"
+    "singleCal": "one side, one distance (calibrated)"
   },
   "frames": "frames",
   "turned": "I turned a screw",
   "otherSide": "Other side of focus",
-  "preview": "Live frame with donut fits",
-  "axisOffset": "Axis offset (primary)",
-  "tilt": "Focal plane tilt (secondary)",
-  "residualComa": "Corrector residual coma",
-  "cornerFocus": "Field curvature (corner)",
-  "under": "undercorrected",
-  "over": "overcorrected",
+  "preview": "Live frame with donut fits, astigmatism centre, coma and tilt",
+  "coma": "Coma (length of the flare)",
+  "centre": "Astigmatism centre",
+  "tilt": "Focal-plane tilt",
+  "constantAstig": "Constant astigmatism (pinched mirror?)",
   "assistant": "Measurement assistant",
-  "primary": "Primary mirror (seen from behind)",
-  "primaryHint": "Turns are sum-free, the focus stays where it is.",
-  "secondary": "Secondary mirror (seen from the front)",
-  "secondaryHint": "Per degree the secondary tilts about 5× more than the primary.",
+  "primary": "Primary",
+  "primaryHint": "Push-pull pairs, drawn as they appear in the image. In = push screw in (loosen the pull screw first): the mirror moves forward there.",
+  "secondary": "Secondary",
+  "secondaryHint": "Push-pull screws around the centre screw. In = the secondary moves down there, towards the primary.",
+  "tilter": "Camera tilter",
+  "tilterHint": "In = the tilter pushes the camera away from the telescope there.",
   "measuring": "Measuring …",
-  "clockwise": "↻ clockwise",
-  "counterClockwise": "↺ counter-clockwise",
+  "screwIn": "↻ in",
+  "screwOut": "↺ out",
   "capture": "Capture",
   "defocus": "Defocus ± mm",
   "exposure": "Exposure s",
@@ -45,17 +45,17 @@
     "default": "default – please set"
   },
   "overrideTitle": "Override optics values",
-  "overrideHint": "Values come from N.I.N.A. (profile, camera driver). 0 = use the N.I.N.A. value. The corrector factor converts the system focal length of the profile back to the mirror.",
-  "focalLength": "Mirror focal length mm",
-  "fRatio": "Mirror f-ratio",
+  "overrideHint": "Values come from N.I.N.A. (profile, camera driver). 0 = use the N.I.N.A. value. The reducer factor converts the system focal length of the profile back to the RC.",
+  "focalLength": "RC focal length mm",
+  "fRatio": "RC f-ratio",
   "pixelSize": "Pixel size µm",
-  "correctorFactor": "Corrector factor",
+  "reducerFactor": "Reducer factor",
   "remeasure": "Measure again",
   "workflow": "Workflow",
   "wfAuto": "Automatic (measure → adjust)",
   "wfManual": "Manual (I move the focuser)",
   "measureProgress": "Measuring progress",
-  "calibrated": "Shadow reference calibrated",
+  "calibrated": "Calibrated for one focus side",
   "apply": "Apply",
   "phase": {
     "measure": "Phase 1: measuring {done}/{total}",
@@ -79,7 +79,8 @@
     "Messung": "Measurement",
     "Belichtung": "Exposure",
     "Sternfeld": "Star field",
-    "Seeing": "Seeing"
+    "Seeing": "Seeing",
+    "Optik": "Optics"
   },
   "tips": {
     "focus": {
@@ -102,12 +103,12 @@
     },
     "meas": {
       "single": {
-        "sysTol": "Only one focus side, one distance: the primary relies on the model reference for the secondary shadow (systematic about ±{sys} mm at {tol} mm tolerance), and the field tilt (secondary) is only roughly known from one side. Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}.",
-        "sys": "Only one focus side, one distance: the primary relies on the model reference for the secondary shadow (systematic about ±{sys} mm), and the field tilt (secondary) is only roughly known from one side. Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}.",
-        "plain": "Only one focus side, one distance: the primary relies on the model reference for the secondary shadow, and the field tilt (secondary) is only roughly known from one side. Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}."
+        "sysTol": "Only one focus side, one distance: the coma relies on the model reference for the shadow of the secondary baffle (systematic about ±{sys} µm at {tol} µm tolerance). Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}.",
+        "sys": "Only one focus side, one distance: the coma relies on the model reference for the shadow of the secondary baffle (systematic about ±{sys} µm). Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}.",
+        "plain": "Only one focus side, one distance: the coma relies on the model reference for the shadow of the secondary baffle. Best go through focus to the other side once; alternatively a second distance on this side, e.g. {second}."
       },
-      "singleCal": "One focus side with a calibrated shadow reference: the primary is measured almost as accurately as with both sides. The field tilt (secondary) is only roughly known from one side – adjust the secondary after “Measure again” (both sides).",
-      "two": "Two distances on one side: primary without the model reference. For the secondary tilt the other focus side still gains about a factor of 2.",
+      "singleCal": "One focus side with a calibrated shadow reference: coma and astigmatism are measured almost as accurately as with both sides. After adjusting, “Measure again” once (both sides).",
+      "two": "Two distances on one side: coma without the model reference. The other focus side makes the measurement more accurate still.",
       "both": "Both focus sides in the measurement window: highest accuracy."
     },
     "exp": {
@@ -121,6 +122,10 @@
     },
     "seeing": {
       "scatter": "The single measurements scatter a lot. Average longer; if the scatter persists for minutes, the mirror has probably not cooled down yet."
+    },
+    "optics": {
+      "astig": "The same astigmatism all over the field ({amount} µm, tolerance {tol} µm). That is not a collimation error: usually a mirror is pinched in its holder (clips or pull screws too tight) or astigmatic itself. Collimation cannot remove it.",
+      "radialComa": "Coma that grows towards the edge ({amount} µm in the corner): the flattener / reducer is not at its working distance from the sensor. That is not a collimation error; adjust the spacing with spacer rings."
     }
   }
 }

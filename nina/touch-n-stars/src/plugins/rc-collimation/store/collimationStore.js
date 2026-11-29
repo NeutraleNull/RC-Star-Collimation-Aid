@@ -10,7 +10,7 @@ let generation = 0; // bumped by detach(): an attach() still waiting for the plu
 // (The Advanced API WebSocket is not used: TNS' websocketChannelService has a single message callback that the
 // main store owns, so a plugin page could only hook in by wrapping it. The plugin's own SSE stream carries the
 // full status anyway; the Advanced API event NEWTON-COLLIMATION-RESULT is meant for other clients.)
-export const useCollimationStore = defineStore('newtonCollimationStore', {
+export const useCollimationStore = defineStore('rcCollimationStore', {
   state: () => ({
     status: null,
     settings: null,

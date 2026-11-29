@@ -1,7 +1,7 @@
 {
-  "id": "newton-collimation",
-  "name": "Newton Collimation",
-  "description": "Collimate a Newtonian (primary and secondary mirror) from defocused stars, live, with screw turns in degrees. Requires the N.I.N.A. plugin \"Newton-Kollimation\".",
+  "id": "rc-collimation",
+  "name": "RC Collimation",
+  "description": "Collimate a Ritchey-Chrétien (primary, secondary and camera tilter) from defocused stars, live, with screw turns in degrees. Requires the N.I.N.A. plugin \"RC-Kollimation\".",
   "version": "0.1.0",
   "author": "NeutraleNull",
   "defaultEnabled": false,
