@@ -76,6 +76,17 @@ public class EdgeCaseTests {
     }
 
     [Fact]
+    public void DesignSeeingScalesTheTolerances() {
+        var s = new CollimationSession(ScopeConfig.Default with { Bin = 4 });
+        var t2 = s.Tol;
+        s.DesignSeeingArcsec = 3; // set after the constructor, as an object initializer does
+        Assert.Equal(1.5 * t2.Coma, s.Tol.Coma, 9);
+        Assert.Equal(1.5 * t2.Centre, s.Tol.Centre, 6);
+        Assert.Equal(1.5 * t2.T, s.Tol.T, 9);
+        Assert.Equal(1.0, s.Tol.ComaArcsec, 9);
+    }
+
+    [Fact]
     public void SessionWindowIsAtLeastOneFrame() {
         var s = new CollimationSession(ScopeConfig.Default with { Bin = 4 }) { Window = 0 };
         Assert.Equal(1, s.Window);

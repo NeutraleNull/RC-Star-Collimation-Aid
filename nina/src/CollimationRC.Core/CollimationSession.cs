@@ -80,7 +80,17 @@ public sealed class CollimationSession {
     /// <summary>"tilter": mirrors and camera tilter; "mirrors": mirrors only.</summary>
     public string Target { get; set; } = "tilter";
     public double SeeingFwhmArcsec { get; set; } = 2.5;
-    public double DesignSeeingArcsec { get; set; } = 2;
+    double _designSeeing = 2;
+    /// <summary>Seeing (arcsec) the tolerances are designed for; a change recomputes them (the design astigmatism
+    /// of the model is kept).</summary>
+    public double DesignSeeingArcsec {
+        get => _designSeeing;
+        set {
+            if (!(value > 0) || value == _designSeeing) return;
+            _designSeeing = value;
+            if (Scope != null) _tol = CollimationSolver.Tolerances(Scope, value, _tol?.Alpha);
+        }
+    }
     /// <summary>Language of <see cref="SessionResult.Tips"/> ("de" | "en").</summary>
     public string Lang { get; set; } = "de";
 
