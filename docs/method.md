@@ -207,6 +207,7 @@ Per run: phase 1 until the accuracy goal, then "turn as advised" with ±20 % han
 - **Own HTTP interface on port 1891** (the Newton plugin uses 1890), path `/api/rc-collimation/…`: JSON status, server-sent events, preview image, control commands.
 - **Advanced API (ninaAPI):** event `RC-COLLIMATION-RESULT` per frame; message broker topic `RcCollimation_Result`.
 - **Touch 'N' Stars:** a page `rc-collimation` in `nina/touch-n-stars/`; the assistant texts are generated from `core/advisor.js` (`experiments/10_tns_locales.mjs`).
+- **Test in N.I.N.A. 3.2 on Windows** (VM, simulator camera in directory mode with simulated RC frames of 2082×1392 px at 11.28 µm, ASCOM focuser simulator): the plugin loads next to the Newton plugin, the camera's missing 2×2 binning falls back to 1×1 with a warning, and both workflows run through (automatic: phase 1 in 7 frames, amber with the screw list, green once collimated frames arrive; manual: side change read from the image). With one file per phase, i.e. identical frames, the plugin gives **the same numbers as the C# core outside N.I.N.A.** (coma, centre and T to 0.01). The test found one bug: in the manual workflow a new start kept the old window and shake-protection history, so old and new frames were fitted together and the one-side calibration was wrong. Every start now begins with an empty window; the calibration stays.
 
 ## 9. Limits and next steps
 

@@ -4,7 +4,11 @@
 
 Justiert einen Ritchey-Chrétien (Haupt-, Fangspiegel und Kamera-Tilter) an defokussierten Sternen im Live-Bild der Astrokamera und zeigt die nötigen Schraubendrehungen in Grad – live, während du drehst. Für **N.I.N.A. 3.2** (stabil, .NET 8). Es hat eine eigene Identität (GUID, Plugin-Ordner `RC-Kollimation`, HTTP-Port 1891) und läuft neben dem Newton-Plugin.
 
-> **Stand: Testversion.** Der Messkern ist gegen die JavaScript-Referenz getestet und das Plugin baut, es lief aber noch nicht in N.I.N.A. unter Windows und noch nicht an einem echten Teleskop.
+> **Stand: Testversion.** Der Messkern ist gegen die JavaScript-Referenz getestet. Das Plugin lief in N.I.N.A. 3.2 unter Windows mit Simulatoren (Kamera im Verzeichnismodus mit simulierten RC-Bildern, ASCOM-Fokussierer): automatischer und manueller Ablauf, Kalibrierung, Schraubenhinweise, Binning-Ersatz, Deutsch und Englisch, mit denselben Zahlen wie der Messkern. An einem echten Teleskop lief es noch nicht.
+
+<p align="center">
+  <img src="../docs/images/nina-panel-adjust-de.png" width="640" alt="Das Panel RC-Kollimation in N.I.N.A. in Phase 2: bernsteinfarbenes Banner, Sternfeld mit Koma-Pfeil und Astigmatismus-Zentrum, die drei Urteile und die Schraubendrehungen für Haupt-, Fangspiegel und Tilter">
+</p>
 
 ## Installation
 
@@ -19,6 +23,8 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 
 ## Einrichten (Plugins → RC-Kollimation)
 
+<img src="../docs/images/nina-options-de.png" width="640" alt="Die Optionsseite des Plugins unter Plugins, Installiert: Brennweite, Öffnungsverhältnis und Pixelgröße mit ihrer Quelle, die RC-Daten mit ihren typischen Werten und die Lage der Schrauben mit dem Handtest">
+
 - **Optik aus N.I.N.A.:** Brennweite und Öffnungsverhältnis aus dem Profil, Pixelgröße aus dem Kameratreiber; jeder Wert lässt sich überschreiben (0 = N.I.N.A.). Mit Reducer rechnet der **Reducer-Faktor** (z. B. 0,8) die System-Brennweite auf das RC zurück (Näherung: reiner Maßstab).
 - **RC-Daten** (0 = typischer Wert aus der Öffnung): Brennweite des Hauptspiegels (3 × Öffnung), Backfokus vom Hauptspiegel-Scheitel bis zur Bildebene (1,1 × Öffnung), Durchmesser der Fangspiegelblende (46 %), Drehpunkte von Fangspiegel (Spitze der Mittelschraube, 20 mm hinter der Fläche) und Hauptspiegelzelle (25 mm), Bildfeldebner ja/nein. Sie müssen nicht genau sein: 15 mm am Drehpunkt oder 3 % in einer Brennweite kosten wenige Prozent pro Justierrunde.
 - **Schrauben, so wie sie im Bild liegen.** Für Hauptspiegel (A, B, C), Fangspiegel (1, 2, 3) und Tilter (I, II, III): Abstand von der Mitte, Gewindesteigung, Winkel der ersten Schraube im Bild (0° = oben, im Uhrzeigersinn) und ob die anderen im Uhrzeigersinn folgen. Ohne Tilter „Kamera-Tilter vorhanden“ abwählen: Dann nehmen die Spiegel den Tilt heraus, soweit Koma und Astigmatismus es erlauben.
@@ -31,10 +37,12 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 
 ## Bedienung
 
-1. Ein sternreiches Feld mit Sternen bis in die Ecken anfahren, scharfstellen, **Start** drücken. Führt die Montierung nicht nach, fragt das Plugin, ob es die Nachführung einschalten soll.
+1. Ein sternreiches Feld mit Sternen bis in die Ecken anfahren, scharfstellen, **Start** drücken. Führt die Montierung nicht nach, fragt das Plugin, ob es die Nachführung einschalten soll. Jeder Start beginnt mit leerem Messfenster (die Kalibrierung für eine Seite bleibt): Schrauben, die bei gestopptem Plugin gedreht wurden, hinterlassen keine Spur in alten Bildern.
 2. **Automatischer Ablauf** (braucht einen Fokussierer): Der Fokussierer tastet sich an die Donutgröße heran, dann fährt **Phase 1** abwechselnd auf ±Defokus (Standard ±3 mm, der Assistent korrigiert ihn), bis Koma, Astigmatismus-Zentrum und Tilt auf ein Viertel ihrer Toleranz bekannt sind, und kalibriert die Referenz für eine Seite. **Phase 2** lässt den Fokussierer extrafokal stehen, während du drehst; ist das Teleskop 3 Bilder lang ruhig, wird die andere Seite nachgemessen. „Neu vermessen“ startet Phase 1 neu.
 3. **Manuell / ohne Fokussierer:** Du defokussierst von Hand; nach 3 Bildern fordert dich das Banner auf, durch den Fokus zu drehen. Das Plugin liest die Seite aus dem Bild (Parallaxe des Blendenschattens; ein RC hat keine feldlineare Koma, deshalb klappt das bei jedem Defokus). Vertauschte Seiten werden erkannt und korrigiert.
 4. Schrauben nach der Liste drehen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen): Der Hauptspiegel geht dort zum Fangspiegel, der Fangspiegel zum Hauptspiegel, der Tilter drückt die Kamera weg. Der **Wackelschutz** verwirft Bilder, solange das Teleskop schwingt, und startet das Fenster nach einem Feldsprung neu.
+
+<img src="../docs/images/nina-banner-states-de.png" width="626" alt="Die drei Banner-Farben: grau „Nicht anfassen: Der Fokussierer misst beide Fokusseiten.“, bernstein „Schrauben nach der Liste drehen, dann loslassen. Die Messung erkennt die Drehung und startet neu.“, grün „Fertig: Koma, Astigmatismus und Bildfeld-Tilt sind in Toleranz.“">
 
 **Das Panel:** Schrittleiste und ein Banner (bernstein: du bist dran, grau: Finger weg, grün: fertig), die Vorschau (Donut-Fits mit Elliptizitätsstrichen, Astigmatismus-Zentrum mit Toleranzkreis, Koma- und Tilt-Pfeil), die drei Urteile (Koma in Bogensekunden Schweiflänge, Astigmatismus-Zentrum in mm, Tilt in mrad, jeweils mit ✓ oder dem Vielfachen der Toleranz), darunter Haupt-, Fangspiegel und Tilter nebeneinander mit Platte und Schraubenliste, und die Tipps, die etwas verlangen. „Details“ enthält alle Werte: Koma, Zentrum, Tilt mit Toleranzen, konstanter Astigmatismus (verspannter Spiegel?), Astigmatismus des Designs gemessen gegen Modell, Bildfeldwölbung, Messmodus, Optik und alle Tipps.
 
@@ -91,7 +99,7 @@ Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T,
 
 ## Offen
 
-- **Erster Lauf in N.I.N.A. unter Windows** (Simulatoren: Kamera im Verzeichnismodus, ASCOM-Fokussierer und -Montierung), danach an einem echten RC.
+- **Lauf an einem echten RC** (bisher nur N.I.N.A. mit Simulatoren: Kamera im Verzeichnismodus, ASCOM-Fokussierer).
 - **Prüfung an echten Daten:** intra/extra-FITS-Serien, vor und nach einer verstellten Schraube.
 - Echte Ebner und Reducer (eigener Astigmatismus, Maßstab), verspannte Spiegel.
 - **Sicherheit:** Die HTTP-Schnittstelle hat keine Anmeldung; abschalten, wenn sie nicht gebraucht wird.

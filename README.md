@@ -5,10 +5,10 @@
 Collimates a **Ritchey–Chrétien telescope** (primary, secondary and camera tilt) from the defocused stars in your astro camera's live image, and tells you which screw to turn by how many degrees. It is a plugin for [N.I.N.A.](https://nighttime-imaging.eu/) and can also be used from a tablet via [Touch 'N' Stars](https://github.com/Touch-N-Stars/Touch-N-Stars). Sister project of the [Newton collimation aid](https://github.com/NeutraleNull/Newton-Star-Collimation-Aid); both plugins can be installed side by side.
 
 <p align="center">
-  <img src="docs/images/demo.png" width="800" alt="Web demo: simulated star field with ellipticity strokes on every donut, the astigmatism centre (blue diamond) with its tolerance circle, the coma arrow, and the read-outs coma 2.28″, astigmatism centre 1.63 mm, focal-plane tilt 1.02 mrad">
+  <img src="docs/images/nina-panel-adjust.png" width="640" alt="The RC Collimation panel in N.I.N.A.: an amber banner says to turn the screws, below it the star field with the coma arrow and the astigmatism centre, the verdicts for coma, astigmatism centre and focal-plane tilt, and for primary, secondary and camera tilter the degrees and direction for every screw">
 </p>
 
-> **Status: test version.** The physics, the measurement and its accuracy have been studied in simulation. The N.I.N.A. plugin builds and its measurement core is tested against the JavaScript reference, but it has **not yet run in N.I.N.A. on Windows or on a real telescope**. That is what we are looking for testers for.
+> **Status: test version.** The physics, the measurement and its accuracy have been studied in simulation. The N.I.N.A. plugin has run in N.I.N.A. 3.2 on Windows with simulators (camera with simulated RC frames, ASCOM focuser): both workflows, the calibration and the screw advice, with the same numbers as the measurement core. It has **not yet run on a real telescope**. That is what we are looking for testers for.
 
 ## Why an RC needs its own tool
 
@@ -44,6 +44,8 @@ Method, physics and all simulation results: **[docs/method.md](docs/method.md)**
   ```
 
   and open `http://localhost:8000/demo/`.
+
+  <img src="docs/images/demo.png" width="800" alt="Web demo: simulated star field with ellipticity strokes on every donut, the astigmatism centre (blue diamond) with its tolerance circle, the coma arrow, and the read-outs coma 2.28″, astigmatism centre 1.63 mm, focal-plane tilt 1.02 mrad">
 
   <img src="docs/images/demo-mirrors.png" width="800" alt="Web demo: primary, secondary and camera tilter drawn as they appear in the image, with arrows on the screws and the degrees to turn each one (in = push screw in)">
 

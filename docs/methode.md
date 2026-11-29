@@ -207,6 +207,7 @@ Pro Lauf: Phase 1 bis zum Genauigkeitsziel, dann „Empfehlung drehen“ mit ±2
 - **Eigene HTTP-Schnittstelle auf Port 1891** (das Newton-Plugin nutzt 1890), Pfad `/api/rc-collimation/…`: JSON-Status, Server-Sent Events, Vorschaubild, Steuerbefehle.
 - **Advanced API (ninaAPI):** Ereignis `RC-COLLIMATION-RESULT` pro Bild; Message-Broker-Thema `RcCollimation_Result`.
 - **Touch 'N' Stars:** eine Seite `rc-collimation` in `nina/touch-n-stars/`; die Assistententexte werden aus `core/advisor.js` erzeugt (`experiments/10_tns_locales.mjs`).
+- **Test in N.I.N.A. 3.2 unter Windows** (VM, Simulator-Kamera im Verzeichnismodus mit simulierten RC-Bildern, 2082×1392 px zu 11,28 µm, ASCOM-Fokussierer-Simulator): Das Plugin lädt neben dem Newton-Plugin, das fehlende 2×2-Binning der Kamera fällt mit Warnung auf 1×1 zurück, und beide Abläufe laufen durch (automatisch: Phase 1 in 7 Bildern, Bernstein mit Schraubenliste, Grün, sobald kollimierte Bilder kommen; manuell: Seitenwechsel aus dem Bild gelesen). Mit einer Datei pro Phase, also gleichen Bildern, liefert das Plugin **dieselben Zahlen wie der C#-Kern außerhalb von N.I.N.A.** (Koma, Zentrum und T auf 0,01). Der Test fand einen Fehler: Im manuellen Ablauf behielt ein neuer Start das alte Fenster und den Verlauf des Wackelschutzes, sodass alte und neue Bilder zusammen gefittet wurden und die Kalibrierung für eine Seite falsch war. Jeder Start beginnt jetzt mit leerem Fenster; die Kalibrierung bleibt.
 
 ## 9. Grenzen und nächste Schritte
 

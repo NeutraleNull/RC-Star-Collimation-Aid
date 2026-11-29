@@ -427,7 +427,10 @@ public class CollimationVM : DockableVM {
         // distance = the defocus setting; home side = extrafocal (the run starts in focus)
         _workflow = new CollimationWorkflow(auto ? WorkflowMode.Auto : WorkflowMode.Manual);
         _workflow.Start(hasFocuser ? Settings.DefocusMM : Settings.ManualDefocusMM);
-        if (auto) _session?.Reset();
+        // every run starts with an empty window and a fresh shake-protection history (the calibration stays): between
+        // stop and start the screws may have been turned without any frame showing it, and old frames mixed with new
+        // ones gave a wrong both-side fit (and with it a wrong one-side calibration) in the VM test
+        _session?.Reset();
         _remeasureRequested = false; _distanceChanged = false;
         RefreshWorkflowState();
         // the automatic plan moves the focuser away from best focus: put it back when the loop ends,

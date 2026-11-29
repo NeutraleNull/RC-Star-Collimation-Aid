@@ -2,7 +2,7 @@
 
 [English](TESTING.md) · **Deutsch**
 
-Danke fürs Ausprobieren! Das Plugin ist eine **frühe Testversion**. Die Messung ist in der Simulation geprüft und der Messkern gegen die JavaScript-Referenz. Das Plugin lief **noch nicht in N.I.N.A. unter Windows** und nie mit echter Kamera, echtem Fokussierer und echter Montierung. Genau das sollst du prüfen.
+Danke fürs Ausprobieren! Das Plugin ist eine **frühe Testversion**. Die Messung ist in der Simulation geprüft und der Messkern gegen die JavaScript-Referenz. Das Plugin lief in N.I.N.A. 3.2 unter Windows mit Simulatoren (Kamera mit simulierten RC-Bildern, ASCOM-Fokussierer), aber **nie mit echter Kamera, echtem Fokussierer und echter Montierung an einem echten RC**. Genau das sollst du prüfen.
 
 ## Voraussetzungen
 - N.I.N.A. **3.2** unter Windows

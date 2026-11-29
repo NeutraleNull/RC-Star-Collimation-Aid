@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](TESTEN.md)
 
-Thanks for trying it out! The plugin is an **early test build**. The measurement is checked by simulation and the measurement core against the JavaScript reference. The plugin has **not yet run in N.I.N.A. on Windows**, and never with a real camera, focuser and mount. That is exactly what you should check.
+Thanks for trying it out! The plugin is an **early test build**. The measurement is checked by simulation and the measurement core against the JavaScript reference. The plugin has run in N.I.N.A. 3.2 on Windows with simulators (camera with simulated RC frames, ASCOM focuser), but **never with a real camera, focuser and mount on a real RC**. That is exactly what you should check.
 
 ## Requirements
 - N.I.N.A. **3.2** on Windows

@@ -5,10 +5,10 @@
 Justiert ein **Ritchey-Chrétien-Teleskop** (Haupt-, Fangspiegel und Kamera-Tilt) an den defokussierten Sternen im Live-Bild deiner Astrokamera und sagt dir, welche Schraube du um wie viel Grad drehen musst. Es ist ein Plugin für [N.I.N.A.](https://nighttime-imaging.eu/) und lässt sich über [Touch 'N' Stars](https://github.com/Touch-N-Stars/Touch-N-Stars) auch vom Tablet bedienen. Schwesterprojekt der [Newton-Kollimationshilfe](https://github.com/NeutraleNull/Newton-Star-Collimation-Aid); beide Plugins lassen sich nebeneinander installieren.
 
 <p align="center">
-  <img src="docs/images/demo-de.png" width="800" alt="Web-Demo: simuliertes Sternfeld mit Elliptizitätsstrichen auf jedem Donut, dem Astigmatismus-Zentrum (blaue Raute) mit Toleranzkreis, dem Koma-Pfeil und den Anzeigen Koma 2,28″, Astigmatismus-Zentrum 1,63 mm, Bildfeld-Tilt 1,02 mrad">
+  <img src="docs/images/nina-panel-adjust-de.png" width="640" alt="Das Panel RC-Kollimation in N.I.N.A.: ein bernsteinfarbenes Banner sagt, die Schrauben zu drehen, darunter das Sternfeld mit Koma-Pfeil und Astigmatismus-Zentrum, die Urteile für Koma, Astigmatismus-Zentrum und Bildfeld-Tilt und für Hauptspiegel, Fangspiegel und Kamera-Tilter die Grad und die Richtung jeder Schraube">
 </p>
 
-> **Stand: Testversion.** Physik, Messung und Genauigkeit sind in der Simulation untersucht. Das N.I.N.A.-Plugin baut, und sein Messkern ist gegen die JavaScript-Referenz getestet, aber es lief **noch nicht in N.I.N.A. unter Windows und noch nicht an einem echten Teleskop**. Dafür suchen wir Tester.
+> **Stand: Testversion.** Physik, Messung und Genauigkeit sind in der Simulation untersucht. Das N.I.N.A.-Plugin lief in N.I.N.A. 3.2 unter Windows mit Simulatoren (Kamera mit simulierten RC-Bildern, ASCOM-Fokussierer): beide Abläufe, die Kalibrierung und die Schraubenhinweise, mit denselben Zahlen wie der Messkern. **An einem echten Teleskop lief es noch nicht.** Dafür suchen wir Tester.
 
 ## Warum ein RC ein eigenes Werkzeug braucht
 
@@ -44,6 +44,8 @@ Methode, Physik und alle Simulationsergebnisse: **[docs/methode.md](docs/methode
   ```
 
   und `http://localhost:8000/demo/?lang=de` öffnen.
+
+  <img src="docs/images/demo-de.png" width="800" alt="Web-Demo: simuliertes Sternfeld mit Elliptizitätsstrichen auf jedem Donut, dem Astigmatismus-Zentrum (blaue Raute) mit Toleranzkreis, dem Koma-Pfeil und den Anzeigen Koma 2,28″, Astigmatismus-Zentrum 1,63 mm, Bildfeld-Tilt 1,02 mrad">
 
   <img src="docs/images/demo-mirrors-de.png" width="800" alt="Web-Demo: Hauptspiegel, Fangspiegel und Kamera-Tilter so gezeichnet, wie sie im Bild liegen, mit Pfeilen an den Schrauben und den Grad pro Schraube (rein = Druckschraube rein)">
 
