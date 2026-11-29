@@ -12,7 +12,7 @@ Collimates a Ritchey–Chrétien (primary, secondary and camera tilter) from def
 
 ## Installation
 
-**With automatic updates** (once releases are published): in N.I.N.A., enter `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina` under **Options → General → Plugin Repositories → +**, then **Plugins → Available → RC-Kollimation → Install** and restart N.I.N.A.
+**With automatic updates** (recommended): in N.I.N.A., enter `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina` under **Options → General → Plugin Repositories → +**, then **Plugins → Available → RC-Kollimation → Install** and restart N.I.N.A.
 
 **By hand:**
 1. Download `RCKollimation-X.Y.Z.zip` from the [Releases](https://github.com/NeutraleNull/RC-Star-Collimation-Aid/releases) (or the CI artifact “RC-Kollimation-ci-…”).

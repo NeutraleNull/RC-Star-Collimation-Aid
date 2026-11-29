@@ -37,7 +37,7 @@ Methode, Physik und alle Simulationsergebnisse: **[docs/methode.md](docs/methode
 
 ## Ausprobieren
 
-- **Web-Demo** (Simulator plus echte Auswertung, im Browser): **https://neutralenull.github.io/RC-Star-Collimation-Aid/** (sobald veröffentlicht; Quelle: `demo/`). Sie simuliert einen dejustierten RC und zeigt, was das Plugin messen und empfehlen würde. Lokal im Repository-Wurzelordner starten:
+- **Web-Demo** (Simulator plus echte Auswertung, im Browser): **https://neutralenull.github.io/RC-Star-Collimation-Aid/** (Quelle: `demo/`). Sie simuliert einen dejustierten RC und zeigt, was das Plugin messen und empfehlen würde. Lokal im Repository-Wurzelordner starten:
 
   ```bash
   python3 -m http.server 8000

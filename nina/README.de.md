@@ -12,7 +12,7 @@ Justiert einen Ritchey-Chrétien (Haupt-, Fangspiegel und Kamera-Tilter) an defo
 
 ## Installation
 
-**Mit automatischen Updates** (sobald Releases veröffentlicht sind): in N.I.N.A. unter **Optionen → Allgemein → Plugin-Repositories → +** die Adresse `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina` eintragen, dann **Plugins → Verfügbar → RC-Kollimation → Installieren** und N.I.N.A. neu starten.
+**Mit automatischen Updates** (empfohlen): in N.I.N.A. unter **Optionen → Allgemein → Plugin-Repositories → +** die Adresse `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina` eintragen, dann **Plugins → Verfügbar → RC-Kollimation → Installieren** und N.I.N.A. neu starten.
 
 **Von Hand:**
 1. `RCKollimation-X.Y.Z.zip` aus den [Releases](https://github.com/NeutraleNull/RC-Star-Collimation-Aid/releases) laden (oder das CI-Artefakt „RC-Kollimation-ci-…“).

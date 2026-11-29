@@ -37,7 +37,7 @@ Method, physics and all simulation results: **[docs/method.md](docs/method.md)**
 
 ## Try it
 
-- **Web demo** (simulator plus the real analysis, in the browser): **https://neutralenull.github.io/RC-Star-Collimation-Aid/** (once published; source: `demo/`). It simulates a miscollimated RC and shows what the plugin would measure and advise. Run it locally from the repository root:
+- **Web demo** (simulator plus the real analysis, in the browser): **https://neutralenull.github.io/RC-Star-Collimation-Aid/** (source: `demo/`). It simulates a miscollimated RC and shows what the plugin would measure and advise. Run it locally from the repository root:
 
   ```bash
   python3 -m http.server 8000

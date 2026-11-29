@@ -11,7 +11,7 @@ Danke fürs Ausprobieren! Das Plugin ist eine **frühe Testversion**. Die Messun
 - Es lässt sich neben dem Newton-Kollimations-Plugin installieren (eigener Ordner, eigener Port 1891).
 
 ## Installation
-Über N.I.N.A. (sobald Releases veröffentlicht sind): **Optionen → Allgemein → Plugin-Repositories → +** mit `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina`, dann **Plugins → Verfügbar → RC-Kollimation → Installieren**, N.I.N.A. neu starten.
+Über N.I.N.A. (empfohlen, mit automatischen Updates): **Optionen → Allgemein → Plugin-Repositories → +** mit `https://neutralenull.github.io/RC-Star-Collimation-Aid/nina`, dann **Plugins → Verfügbar → RC-Kollimation → Installieren**, N.I.N.A. neu starten.
 
 Von Hand: N.I.N.A. schließen, den Inhalt von `RCKollimation-…zip` (vier Dateien) nach `%LOCALAPPDATA%\NINA\Plugins\3.0.0\RC-Kollimation\` entpacken (Ordner anlegen), N.I.N.A. starten.
 
