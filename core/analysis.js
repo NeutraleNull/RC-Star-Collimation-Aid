@@ -267,7 +267,7 @@ export function fitCircle(xs, ys, iters = 8) {
     const mad = Math.max(1e-3, 1.4826 * ar[n >> 1]);
     const c = 4.685 * mad;
     used = 0;
-    for (let i = 0; i < n; i++) { const u = res[i] / c; w[i] = Math.abs(u) < 1 ? (1 - u * u) ** 2 : 0; if (w[i] > 0) used++; }
+    for (let i = 0; i < n; i++) { const u = res[i] / c, t = 1 - u * u; w[i] = Math.abs(u) < 1 ? t * t : 0; if (w[i] > 0) used++; } // Tukey's biweight (t * t: correctly rounded everywhere, like the C# port)
     // Gauss-Newton step
     const N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], g = [0, 0, 0];
     for (let i = 0; i < n; i++) {

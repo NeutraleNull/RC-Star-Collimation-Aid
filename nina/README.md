@@ -24,6 +24,7 @@ Test guide for beta testers: [TESTING.md](TESTING.md).
 - **Screws, as they appear in the image.** For primary (A, B, C), secondary (1, 2, 3) and tilter (I, II, III): distance from the centre, thread pitch, the angle of the first screw in the image (0° = top, clockwise) and whether the others follow clockwise. Without a tilter, untick “camera tilter fitted”: the mirrors then take out the tilt as far as coma and astigmatism allow.
   - **Hand test:** defocus inwards (intrafocal), hold a hand in front of the aperture at screw A: the shadow appears in the donuts in the direction of A. Note the angle, repeat for B to see the order. The same works for the secondary screws and the tilter screws (azimuth around the axis). A mirrored camera image is covered by the same two settings.
 - **Focuser:** “increasing steps = move out”.
+- **Binning for the measurement:** 1×1 to 4×4 (default 2×2, the setting the measurement was studied with in simulation). 1×1 needs four times the memory and computing time; 3×3 and 4×4 need more defocus, which the measurement assistant suggests. If the camera does not offer the chosen binning, the plugin uses the next smaller one and says so. The optics line in the panel shows the binning in use.
 - **Seeing** for the assistant; **design seeing** for the tolerances (default 2″).
 - **HTTP interface** on/off and port (default **1891**); changes apply immediately.
 - **Language:** panel, options, status lines and tips follow N.I.N.A.'s language (German or English).
@@ -71,7 +72,7 @@ Important fields in `status`:
 |---|---|
 | `src/CollimationRC.Core` | measurement core without N.I.N.A. (net8.0): RC ray tracer, donut analysis, field models (coma, astigmatism, size), solver, shake protection, assistant (DE/EN), session, workflow, HTTP server |
 | `src/CollimationRC.Plugin` | plugin (net8.0-windows, WPF): manifest, dock panel with the measurement loop, texts DE/EN, settings per profile, HTTP binding, Advanced API bridge |
-| `tests/CollimationRC.Core.Tests` | xUnit, 91 tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 93 tests |
 | `touch-n-stars/` | Touch 'N' Stars page |
 
 ```bash
@@ -86,7 +87,7 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-The tests check the RC optics model against JS (design, coma, centre, α, γ, T, field curvature, parallax, Jacobian, tolerances, screw conversion), the measurement pipeline for all three measurement plans and the calibrated one-side path against the JS results (identical donut counts, coma to 0.1 µm, centre to 0.05 mm, T to 0.03 mrad, error bars and screw turns), the physics against the truth, the shake protection, focus-side reading and swap detection, the workflow, the assistant, edge cases and the HTTP server.
+The tests check the RC optics model against JS (design, coma, centre, α, γ, T, field curvature, parallax, Jacobian, tolerances, screw conversion), the measurement pipeline for all three measurement plans and the calibrated one-side path against the JS results (identical donut counts, coma to 0.1 µm, centre to 0.05 mm, T to 0.03 mrad, error bars and screw turns), the physics against the truth, the shake protection, the reused frame buffers (same result as fresh ones), focus-side reading and swap detection, the workflow, the assistant, edge cases and the HTTP server.
 
 ## Open items
 

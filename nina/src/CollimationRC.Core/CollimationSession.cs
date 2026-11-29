@@ -66,7 +66,8 @@ public sealed class SessionResult {
         TipsByLang.TryGetValue(AdvisorTexts.Normalize(lang), out var t) ? t : Tips;
 }
 
-/// <summary>Not thread-safe: call AddFrame / Reset / ClearWindow / SetScope from one thread at a time.</summary>
+/// <summary>Not thread-safe: call AddFrame / Reset / ClearWindow / SetScope / ReleaseBuffers from one thread at a time
+/// (ReleaseBuffers only between frames, never while AddFrame runs).</summary>
 public sealed class CollimationSession {
     /// <summary>|focus| below this (mm) counts as "in focus": no donuts, only the defocus tip.</summary>
     public const double NearFocusMM = 0.5;
@@ -121,10 +122,12 @@ public sealed class CollimationSession {
     const int SideRefs = 8;
     readonly List<(int Id, double Focus, double Exp, List<DonutSample> Samples, FrameStats Stats)> _frames = new();
     int _frameNo;
+    /// <summary>Working memory of the frame analysis, reused from frame to frame (see <see cref="FrameBuffers"/>).</summary>
+    readonly FrameBuffers _buffers = new();
 
     public CollimationSession(ScopeConfig scope) { SetScope(scope); }
 
-    /// <summary>Recomputes the optical model (Jacobian ~1 s). Call when telescope/camera settings change.
+    /// <summary>Recomputes the optical model (a few tens of ms). Call when telescope/camera settings change.
     /// Drops the frames and the calibration (the model changed).</summary>
     public void SetScope(ScopeConfig scope) {
         Scope = scope;
@@ -149,6 +152,10 @@ public sealed class CollimationSession {
     /// <summary>Forget the frames only (new measurement window, e.g. phase 1 restarted).</summary>
     public void ClearWindow() => _frames.Clear();
 
+    /// <summary>Hands the frame analysis' working memory back (about three frame-sized float arrays) when no frames are
+    /// coming for a while, e.g. after a run stopped. The next frame allocates it again.</summary>
+    public void ReleaseBuffers() => _buffers.Release();
+
     /// <summary>Frames in the window with donut samples on this side of focus (sign +1 or -1).</summary>
     public int AcceptedFrames(int sign) => _frames.Count(f => f.Samples.Count > 0 && Math.Sign(f.Focus) * FocusSign == sign);
 
@@ -160,7 +167,7 @@ public sealed class CollimationSession {
     /// be kept for one-side measurements (automatic workflow: its home side). Null: the side of this frame.</param>
     public SessionResult AddFrame(float[] data, int width, int height, double focusMM, double exposureS, int? calibrationSide = null) {
         bool nearFocus = Math.Abs(focusMM) < NearFocusMM;
-        var an = DonutAnalyzer.AnalyseFrame(data, width, height);
+        var an = DonutAnalyzer.AnalyseFrame(data, width, height, buffers: _buffers);
         // ---- which side of focus: the caller's view (fc), corrected from the frame itself with ReadSide ----
         double fc = focusMM;
         bool sideChanged = false, sideUnclear = false;

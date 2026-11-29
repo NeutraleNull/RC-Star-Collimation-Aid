@@ -24,6 +24,7 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 - **Schrauben, so wie sie im Bild liegen.** Für Hauptspiegel (A, B, C), Fangspiegel (1, 2, 3) und Tilter (I, II, III): Abstand von der Mitte, Gewindesteigung, Winkel der ersten Schraube im Bild (0° = oben, im Uhrzeigersinn) und ob die anderen im Uhrzeigersinn folgen. Ohne Tilter „Kamera-Tilter vorhanden“ abwählen: Dann nehmen die Spiegel den Tilt heraus, soweit Koma und Astigmatismus es erlauben.
   - **Handtest:** nach innen defokussieren (intrafokal), eine Hand an Schraube A vor die Öffnung halten: Der Schatten erscheint in den Donuts in Richtung A. Winkel notieren, für B wiederholen, um die Reihenfolge zu sehen. Das klappt genauso für die Fangspiegel- und die Tilterschrauben (Richtung um die Achse). Ein gespiegeltes Kamerabild ist mit denselben zwei Einstellungen erfasst.
 - **Fokussierer:** „steigende Schritte = rausfahren“.
+- **Binning für die Messung:** 1×1 bis 4×4 (Standard 2×2, damit wurde die Messung in der Simulation geprüft). 1×1 braucht viermal so viel Speicher und Rechenzeit, 3×3 und 4×4 brauchen mehr Defokus, den der Mess-Assistent vorschlägt. Bietet die Kamera das gewählte Binning nicht an, nimmt das Plugin das nächstkleinere und sagt es. Die Optikzeile im Panel zeigt das verwendete Binning.
 - **Seeing** für den Assistenten; **Toleranzen ausgelegt für Seeing** (Standard 2″).
 - **HTTP-Schnittstelle** an/aus und Port (Standard **1891**); Änderungen wirken sofort.
 - **Sprache:** Panel, Optionen, Statuszeilen und Tipps folgen der Sprache von N.I.N.A. (Deutsch oder Englisch).
@@ -71,7 +72,7 @@ Wichtige Felder in `status`:
 |---|---|
 | `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
 | `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
-| `tests/CollimationRC.Core.Tests` | xUnit, 91 Tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 93 Tests |
 | `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash
@@ -86,7 +87,7 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz, das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
+Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz, die wiederverwendeten Bildpuffer (gleiches Ergebnis wie frisch), das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
 
 ## Offen
 

@@ -115,7 +115,7 @@ public static class CollimationSolver {
         var b = new double[m];
         for (int k = 0; k < rows.Count; k++) for (int i = 0; i < m; i++) { b[i] += w[k] * rows[k][i] * rhs[k]; for (int jj = 0; jj < m; jj++) a[i][jj] += w[k] * rows[k][i] * rows[k][jj]; }
         var x = LinAlg.Solve(a, b);
-        var cov = Enumerable.Range(0, m).Select(i => LinAlg.Solve(a, Enumerable.Range(0, m).Select(jj => i == jj ? 1.0 : 0).ToArray())).ToArray();
+        var cov = LinAlg.Inverse(a);
         var e = new Estimate { Controls = controls, Cov = cov };
         for (int i = 0; i < m; i++) { e.Est[controls[i]] = x[i]; e.Err[controls[i]] = Math.Sqrt(Math.Max(0, cov[i][i])); }
         return e;
