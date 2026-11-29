@@ -77,8 +77,13 @@ public sealed class CollimationSession {
     int _window = 20;
     /// <summary>Number of most recent frames used for the estimate (at least 1).</summary>
     public int Window { get => _window; set => _window = Math.Max(1, value); }
-    /// <summary>"tilter": mirrors and camera tilter; "mirrors": mirrors only.</summary>
-    public string Target { get; set; } = "tilter";
+    string _target = "tilter";
+    /// <summary>"tilter": mirrors and camera tilter; "mirrors": mirrors only. A change drops the calibration (it was
+    /// made with the estimate of the other target).</summary>
+    public string Target {
+        get => _target;
+        set { var v = value == "mirrors" ? "mirrors" : "tilter"; if (v == _target) return; _target = v; Calibration = null; }
+    }
     public double SeeingFwhmArcsec { get; set; } = 2.5;
     double _designSeeing = 2;
     /// <summary>Seeing (arcsec) the tolerances are designed for; a change recomputes them (the design astigmatism

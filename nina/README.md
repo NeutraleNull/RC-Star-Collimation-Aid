@@ -71,7 +71,7 @@ Important fields in `status`:
 |---|---|
 | `src/CollimationRC.Core` | measurement core without N.I.N.A. (net8.0): RC ray tracer, donut analysis, field models (coma, astigmatism, size), solver, shake protection, assistant (DE/EN), session, workflow, HTTP server |
 | `src/CollimationRC.Plugin` | plugin (net8.0-windows, WPF): manifest, dock panel with the measurement loop, texts DE/EN, settings per profile, HTTP binding, Advanced API bridge |
-| `tests/CollimationRC.Core.Tests` | xUnit, 90 tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 91 tests |
 | `touch-n-stars/` | Touch 'N' Stars page |
 
 ```bash

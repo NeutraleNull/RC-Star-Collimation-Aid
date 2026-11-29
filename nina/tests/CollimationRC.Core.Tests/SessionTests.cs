@@ -100,7 +100,16 @@ public class SessionTests {
         // the one-side T error includes the systematic floor
         Assert.True(r.ET.Min() >= CollimationRC.Core.Solver.CollimationSolver.OneSideTSys);
 
+        // so does another target (the calibration used the estimate of the old one); the same target keeps it
+        foreach (var f in Frames(root, "both")) s.AddFrame(f.Data, f.W, f.H, f.Focus, 2, calibrationSide: 1);
+        Assert.NotNull(s.Calibration);
+        s.Target = "tilter";
+        Assert.NotNull(s.Calibration);
+        s.Target = "mirrors";
+        Assert.Null(s.Calibration);
         // a model change invalidates the calibration
+        foreach (var f in Frames(root, "both")) s.AddFrame(f.Data, f.W, f.H, f.Focus, 2, calibrationSide: 1);
+        Assert.NotNull(s.Calibration);
         s.SetScope(sc with { SecBaffleD = sc.SecBaffleD + 2 });
         Assert.Null(s.Calibration);
     }

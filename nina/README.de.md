@@ -71,7 +71,7 @@ Wichtige Felder in `status`:
 |---|---|
 | `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
 | `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
-| `tests/CollimationRC.Core.Tests` | xUnit, 90 Tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 91 Tests |
 | `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash

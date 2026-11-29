@@ -118,7 +118,11 @@ public class CollimationVM : DockableVM {
                 (FlipCommand as RelayCommand)?.NotifyCanExecuteChanged();
                 if (!IsRunning) { UpdateWorkflowTexts(); UpdateFlow(); }
             }
-            if (e.PropertyName is null or nameof(PluginSettings.HasTilter)) RaisePropertyChanged(nameof(TilterVisible));
+            if (e.PropertyName is null or nameof(PluginSettings.HasTilter)) {
+                RaisePropertyChanged(nameof(TilterVisible));
+                // another target: the calibration and the advice refer to the old one, measure both sides again
+                if (e.PropertyName != null && IsRunning) _remeasureRequested = true;
+            }
         });
     }
 
@@ -223,7 +227,8 @@ public class CollimationVM : DockableVM {
                 step = 2; kind = 1; hint = auto ? S["hintMeasureAuto"] : S["hintMeasureManual"];
             } else {
                 _reachedAdjust = true;
-                bool ok = ComaOk && CentreOk && TiltOk && r?.Coma != null;
+                // without a tilter the mirrors take out the tilt only as far as they can: it does not block "done"
+                bool ok = ComaOk && CentreOk && (TiltOk || !Settings.HasTilter) && r?.Coma != null;
                 if (disturbed || r?.Coma == null) { step = 3; kind = 1; hint = S["hintSettling"]; }
                 else if (!ok) { step = 3; kind = 0; hint = S["hintAdjust"]; }
                 else if (r.MeasMode == "single") {
@@ -532,6 +537,7 @@ public class CollimationVM : DockableVM {
                 // the screws (and the target) do not change the optics: no new model, the calibration stays
                 _session.SetScrews(scope.PrimaryScrews, scope.SecondaryScrews, scope.TilterScrews);
                 _session.Target = Settings.Target;
+                _session.DesignSeeingArcsec = Settings.DesignSeeingArcsec; // recomputes the tolerances, keeps the model
                 _session.Window = Settings.WindowFrames;
                 _session.SeeingFwhmArcsec = Settings.SeeingArcsec;
                 _session.Lang = S.Lang;
@@ -656,8 +662,8 @@ public class CollimationVM : DockableVM {
 
     /// <summary>Everything the optical model depends on: a change rebuilds the session (Jacobian ~1 s). Not the screws:
     /// they only change the screw turns.</summary>
-    string ModelKey(ScopeConfig s) => FormattableString.Invariant(
-        $"{s.F}|{s.D}|{s.F1}|{s.B}|{s.SecBaffleD}|{s.SecPivot}|{s.PriPivot}|{s.Flattener}|{s.Pixel}|{s.Bin}|{s.Nx}x{s.Ny}|{Settings.DesignSeeingArcsec}");
+    static string ModelKey(ScopeConfig s) => FormattableString.Invariant(
+        $"{s.F}|{s.D}|{s.F1}|{s.B}|{s.SecBaffleD}|{s.SecPivot}|{s.PriPivot}|{s.Flattener}|{s.Pixel}|{s.Bin}|{s.Nx}x{s.Ny}");
 
     static string Fmt(double mm, string lang) => (mm > 0 ? "+" : mm < 0 ? "−" : "±") + Math.Abs(mm).ToString("0.00", Strings.CultureOf(lang)) + " mm";
 
@@ -745,7 +751,9 @@ public class CollimationVM : DockableVM {
         CentreVerdict = Verdict(hasCentre, CentreOk, Len(r.Centre).ToString("0.0", c) + " mm", Len(r.Centre) / tol.Centre);
         TiltVerdict = Verdict(hasT, TiltOk, (Len(r.T) * 1e3).ToString("0.0", c) + " mrad", Len(r.T) / tol.T);
         Brush VB(bool has, bool ok) => !has ? Brushes.Gray : ok ? Brushes.LightGreen : Brushes.Coral;
-        ComaVerdictBrush = VB(hasComa, ComaOk); CentreVerdictBrush = VB(hasCentre, CentreOk); TiltVerdictBrush = VB(hasT, TiltOk);
+        ComaVerdictBrush = VB(hasComa, ComaOk); CentreVerdictBrush = VB(hasCentre, CentreOk);
+        // without a tilter the tilt is only reduced as far as the mirrors can: informational, not an error
+        TiltVerdictBrush = !Settings.HasTilter && hasT && !TiltOk ? Brushes.SkyBlue : VB(hasT, TiltOk);
         PrimaryScrews.Clear(); SecondaryScrews.Clear(); TilterScrews.Clear();
         string top = S["plateTop"];
         if (r.Advice != null) {

@@ -121,7 +121,15 @@ Aus dem Newton-Projekt übernommen (`core/workflow.js`, `core/stability.js`):
 - **Phase 1** (Vermessen): Der Fokussierer fährt abwechselnd auf +d und −d, bis Koma, Zentrum und T auf ein Viertel ihrer Toleranz bekannt sind (mindestens 4, höchstens 12 Bilder pro Seite). Nebenbei wird die Referenz für eine Seite kalibriert (Schatten, Astigmatismus-Stärke, Vignettierung).
 - **Phase 2** (Justieren): Der Fokussierer bleibt auf der Startseite, während du drehst; sobald das Teleskop 3 Bilder lang ruhig war, kommt die andere Seite wieder dazu.
 - **Wackelschutz:** Bilder, während das Teleskop noch schwingt, werden verworfen; ein Feldsprung nach einer Drehung startet das Messfenster neu.
-- **Fokusseite aus dem Bild** (ohne Fokussierer): Die Schattenparallaxe G dreht mit der Fokusseite, eine feldlineare Koma nicht. Beim RC, der keine feldlineare Koma hat, klappt das bei jedem Defokus; auf den Testbildern wurde jedes Bild richtig zugeordnet, und vertauschte Seiten (Fokussierer-Richtung falsch eingestellt) wurden erkannt und umgedreht.
+- **Fokusseite aus dem Bild** (ohne Fokussierer): Die Schattenparallaxe G dreht mit der Fokusseite, eine feldlineare Koma nicht. Beim RC, der keine feldlineare Koma hat, klappt das bei jedem Defokus, ohne den Vergleich auf ähnlich große Donuts zu beschränken. Simulator (`experiments/focus_side.mjs`, 2 Seeds, 3 Referenzbilder bei +3 mm, dann Einzelbilder bei ±1,5…5 mm):
+
+  | | richtig | unentschieden | falsch | vertauschte Seiten erkannt |
+  |---|---|---|---|---|
+  | RC 8″ f/8 | 20 / 20 | 0 | 0 | 4 / 4 |
+  | RC 8″ f/8 mit Ebner | 18 / 20 | 2 | 0 | 4 / 4 |
+  | RC 10″ f/8 | 17 / 20 | 3 | 0 | 4 / 4 |
+
+  Unentschiedene Bilder (nur bei ±1,5 mm, kleine Donuts) werden übersprungen, nie der falschen Seite zugeordnet.
 
 ## 6. Simulator (`core/optics.js`, `core/render.js`, `core/turbulence.js`)
 
@@ -216,6 +224,7 @@ Pro Lauf: Phase 1 bis zum Genauigkeitsziel, dann „Empfehlung drehen“ mit ±2
 | `experiments/sensitivity.mjs` | Design, Empfindlichkeiten, Toleranzen, komafreier Drehpunkt, Robustheit gegen Modellfehler (Abschnitt 1) |
 | `experiments/budget_mc.mjs`, `budget_summary.mjs` | Bedingungen, Sensoren, Modellfehler, Messpläne (Tabellen 7.1, 7.2) |
 | `experiments/two_phase.mjs` | automatischer Ablauf mit Wackelschutz und Kalibrierung (Tabelle 7.3) |
+| `experiments/focus_side.mjs` | Fokusseite aus dem Bild und Erkennen vertauschter Seiten (Abschnitt 5) |
 | `experiments/09_export_fixtures.mjs` | Testbilder und Referenzergebnisse für die C#-Tests |
 | `experiments/10_tns_locales.mjs` | Touch-'N'-Stars-Texte aus dem Assistenten |
 

@@ -121,7 +121,15 @@ Taken over from the Newton project (`core/workflow.js`, `core/stability.js`):
 - **Phase 1** (measure): the focuser alternates between +d and −d until coma, centre and T are known to a quarter of their tolerance (at least 4, at most 12 frames per side). The one-side reference (shadow, astigmatism scale, vignetting) is calibrated along the way.
 - **Phase 2** (adjust): the focuser stays on the starting side while you turn; once the telescope has been calm for 3 frames, the other side is taken in again.
 - **Shake protection:** frames taken while the telescope still swings are discarded; a field jump after a turn restarts the measurement window.
-- **Focus side from the image** (no focuser): the shadow parallax G turns with the focus side, a field-linear coma does not. For an RC, which has no field-linear coma, this works at any defocus; on the test frames every frame was assigned correctly and swapped sides (focuser direction set wrongly) were recognised and turned round.
+- **Focus side from the image** (no focuser): the shadow parallax G turns with the focus side, a field-linear coma does not. For an RC, which has no field-linear coma, this works at any defocus, without restricting the comparison to similar donut sizes. Simulator (`experiments/focus_side.mjs`, 2 seeds, 3 reference frames at +3 mm, then single frames at ±1.5…5 mm):
+
+  | | right | undecided | wrong | swapped sides recognised |
+  |---|---|---|---|---|
+  | RC 8″ f/8 | 20 / 20 | 0 | 0 | 4 / 4 |
+  | RC 8″ f/8 with flattener | 18 / 20 | 2 | 0 | 4 / 4 |
+  | RC 10″ f/8 | 17 / 20 | 3 | 0 | 4 / 4 |
+
+  Undecided frames (only at ±1.5 mm, small donuts) are skipped, never assigned to the wrong side.
 
 ## 6. Simulator (`core/optics.js`, `core/render.js`, `core/turbulence.js`)
 
@@ -216,6 +224,7 @@ Per run: phase 1 until the accuracy goal, then "turn as advised" with ±20 % han
 | `experiments/sensitivity.mjs` | design, sensitivities, tolerances, coma-free pivot, robustness against model errors (section 1) |
 | `experiments/budget_mc.mjs`, `budget_summary.mjs` | conditions, sensors, model errors, measurement plans (Tables 7.1, 7.2) |
 | `experiments/two_phase.mjs` | automatic workflow with shake protection and calibration (Table 7.3) |
+| `experiments/focus_side.mjs` | focus side from the image and detection of swapped sides (section 5) |
 | `experiments/09_export_fixtures.mjs` | test images and reference results for the C# tests |
 | `experiments/10_tns_locales.mjs` | Touch 'N' Stars texts from the assistant |
 
