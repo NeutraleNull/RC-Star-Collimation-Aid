@@ -36,7 +36,8 @@ If N.I.N.A. crashes or freezes, that is the most important finding. Please repor
 1. Rich star field with stars out to the corners, focus, **Start**.
    - With a focuser it runs **automatically**: probing, then phase 1 alternates intra/extra (about 1 minute), then the focuser stays put for adjusting.
    - Without a focuser, move out about 3 mm yourself; after 3 frames the banner asks you to turn through focus.
-2. Follow the screw lists. **In ↻** = push screw in (loosen the pull screw first). The plugin discards shaking frames and restarts after each turn by itself.
+2. Follow the screw lists. **In ↻** = push screw in (loosen the pull screw first). The plugin discards shaking frames and restarts after each turn of the mirrors by itself.
+   - After the tilter (it does not move the star field) and after a very slow turn, press “I turned a screw”. Of interest: are frames lost afterwards although the mount only drifts?
    - Goal: coma, astigmatism centre and tilt show “✓ Within tolerance”, the banner turns green.
    - Do not chase coma in the centre alone: an RC free of coma in the centre can still be miscollimated (the astigmatism centre shows it).
 3. Of interest to us:

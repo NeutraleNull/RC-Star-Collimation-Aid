@@ -5,7 +5,8 @@
 // long), the largest error of coma and focal-plane tilt T once the window holds 5 frames (in tolerances), and the
 // share of dropped frames.
 // Usage: node experiments/stability_stress_summary.mjs [dir=results/stress/rc] [variants=old,new,accel2] [md=out.md]
-// The runs come from shell queues in results/stress/rc/ (not versioned): variants new (every frame also through C#), old, accel2.
+// The runs come from shell queues in results/stress/rc/ (not versioned): variants new (every frame also through C#), old, accel2;
+// for the button scenarios (*_knopf) new and reset, both with C#.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { SCENARIOS } from './stability_stress.mjs';
 
@@ -14,7 +15,7 @@ const dir = A.dir ?? new URL('../results/stress/rc/', import.meta.url).pathname;
 const VARS = (A.variants ?? 'old,new,accel2').split(',');
 const LABEL = { old: 'ohne Driftverfolgung (0.1.0)', new: 'neue Regel', accel2: 'neue Regel, Grenze 0,2″/Bild²' };
 const runs = readdirSync(dir).filter((f) => f.endsWith('.json')).flatMap((f) => { try { return JSON.parse(readFileSync(dir + '/' + f)); } catch { return []; } });
-const STALE = 0.25;
+const STALE = 0.25, EXP_HALF = 1; // rows carry the mid-exposure time (2 s exposures)
 function judge(r) {
   const after = r.rows.filter((x) => x.t >= r.firstEvent);
   const resets = after.filter((x) => x.reset);
@@ -70,10 +71,39 @@ for (const name of ['langsam_haupt', 'langsam_fang', 'drift_langsam', 'drift_gef
   if (cells.some((c) => c !== '–')) P(`| ${SCENARIOS[name].label} | ${wfName(wf)} | ${cells.join(' | ')} |`);
 }
 
+// the button "I turned a screw": the 60 s after the press (first frame taken after it)
+const pressRuns = runs.filter((r) => r.presses?.length);
+if (pressRuns.length) {
+  const judgePress = (r) => {
+    const tp = r.presses[0], i0 = r.rows.findIndex((x) => x.press);
+    const after = r.rows.slice(i0).filter((x) => x.t - EXP_HALF <= tp + 60);
+    const stale = r.rows.slice(i0).filter((x) => x.accept && x.stale > 0);
+    return {
+      dropped: after.filter((x) => !x.accept).length, frames: after.length, restarts: r.rows.slice(i0 + 1).filter((x) => x.reset).length,
+      stale: stale.length, staleSec: stale.length ? stale[stale.length - 1].t - tp : 0,
+      maxComa: Math.max(0, ...r.rows.slice(i0).filter((x) => x.accept && x.eComa !== null && x.win >= 5).map((x) => x.eComa)),
+    };
+  };
+  P('\n## Knopf „Ich habe gedreht“, Seeds 1-3\n');
+  P('Je Variante: verworfen in den 60 s nach dem Druck · Neustarts danach (Mittel je Lauf) · Läufe mit Altbildern nach dem Druck · max. Fehler Koma ab 5 Bildern (Toleranzen)\n');
+  const PV = [['new', 'Neustart, behält die Drift (Plugin)'], ['reset', 'vergisst alles']];
+  P(`| Szenario | Ablauf | ${PV.map(([, l]) => l).join(' | ')} |`);
+  P(`|---|---|${PV.map(() => '---').join('|')}|`);
+  for (const name of [...new Set(pressRuns.map((r) => r.name))]) for (const wf of ['auto', 'manual']) {
+    const cells = PV.map(([v]) => {
+      const g = pressRuns.filter((r) => r.name === name && r.wf === wf && r.variant === v).map(judgePress);
+      if (!g.length) return '–';
+      const drop = 100 * g.reduce((t, j) => t + j.dropped, 0) / g.reduce((t, j) => t + j.frames, 0), st = g.filter((j) => j.stale);
+      return `${de(drop, 0)} % · ${de(g.reduce((t, j) => t + j.restarts, 0) / g.length, 1)} · ${st.length ? `${st.length}/${g.length} (bis ${de(Math.max(...st.map((j) => j.staleSec)), 0)} s)` : `0/${g.length}`} · ${de(Math.max(...g.map((j) => j.maxComa)))}`;
+    });
+    P(`| ${SCENARIOS[name].label} | ${wfName(wf)} | ${cells.join(' | ')} |`);
+  }
+}
+
 const withCs = runs.map(judge).filter((j) => j.cs);
 if (withCs.length) {
   const fr = withCs.reduce((s, j) => s + j.cs.frames, 0), mm = withCs.reduce((s, j) => s + j.cs.mism, 0);
   const mx = (k) => Math.max(...withCs.map((j) => j.cs[k]));
-  P(`\nC# gegen JS (neue Regel): ${withCs.length} Läufe, ${fr} Bilder, ${mm} abweichende Entscheidungen (Zustand, Annahme, Neustart, Messplan, Fenster); Koma bis auf ${de(mx('dComa'), 3)}, Zentrum ${de(mx('dCentre'), 3)}, T ${de(mx('dT'), 3)} Toleranzen gleich.`);
+  P(`\nC# gegen JS: ${withCs.length} Läufe, ${fr} Bilder, ${mm} abweichende Entscheidungen (Zustand, Annahme, Neustart, Messplan, Fenster); Koma bis auf ${de(mx('dComa'), 3)}, Zentrum ${de(mx('dCentre'), 3)}, T ${de(mx('dT'), 3)} Toleranzen gleich.`);
 }
 if (A.md) writeFileSync(A.md, out.join('\n') + '\n');

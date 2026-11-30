@@ -147,7 +147,7 @@ public sealed class StabilityMonitor {
     }
     readonly List<Vec2> _velSamples = new();                // field velocity ("/s) of recent unsmeared frames
     Vec2 _vel;                                               // field drift ("/s): median of _velSamples, rate-limited
-    int _velCount;                                           // drift updates since Reset
+    int _velCount;                                           // drift updates since Reset or Restart
     double _velT, _now;                                      // time of the last drift update and of this frame (s)
     readonly List<double> _times = new();                    // times of the recent frames (s): the frame interval
 
@@ -157,6 +157,18 @@ public sealed class StabilityMonitor {
     }
 
     public StabilityOptions Options => _o;
+
+    /// <summary>The user turned a screw ("I turned a screw"): as after a detected jump, every reference shows the field
+    /// before, so the references and the smear baseline go. The mount's drift goes on: the learnt drift stays as the start
+    /// value of the prediction and is learnt anew from the next frames, without the acceleration limit (as after
+    /// <see cref="Reset"/>), so a slow turn that was taken for drift is forgotten after three frames. Synthetic test:
+    /// experiments/turned_button.mjs. <see cref="Reset"/> forgets everything (a new measurement).</summary>
+    public void Restart() {
+        _last.Clear(); _anchor.Clear(); _base.Clear();
+        _settled = _o.SettleFrames;
+        _disturbed = false; _jump = false;
+        _velSamples.Clear(); _velCount = 0;
+    }
 
     public void Reset() {
         _last.Clear(); _anchor.Clear(); _base.Clear();
@@ -176,13 +188,13 @@ public sealed class StabilityMonitor {
         return Math.Max(1e-3, d[d.Count >> 1]);
     }
 
-    /// <summary>Drift = component-wise median of the recent velocity samples (at least 3), limited to MaxDriftArcsecPerS:
-    /// a mount drifts smoothly, while a turned screw or a touch gives single outliers that the median ignores.
+    /// <summary>Drift = component-wise median of the recent velocity samples (at least 3; with fewer the drift stays: zero
+    /// after Reset, the learnt one after Restart), limited to MaxDriftArcsecPerS: a mount drifts smoothly, while a turned
+    /// screw or a touch gives single outliers that the median ignores.
     /// After the first DriftFrames updates it may change by at most MaxDriftAccel x (time since the last update).</summary>
     void UpdateVelocity(double T) {
         var prev = _vel;
-        if (_velSamples.Count < 3) _vel = Vec2.Zero;
-        else {
+        if (_velSamples.Count >= 3) {
             double Med(Func<Vec2, double> f) => _velSamples.Select(f).OrderBy(v => v).ElementAt(_velSamples.Count >> 1);
             var v = new Vec2(Med(p => p.X), Med(p => p.Y));
             double len = v.Length, max = _o.MaxDriftArcsecPerS;
@@ -209,6 +221,11 @@ public sealed class StabilityMonitor {
         double Drift(Ref r) => o.DriftArcsec * Math.Max(0, n - r.N - 1);
         // shift against the reference minus the drift expected since then (")
         double Residual(FieldShiftResult s, Ref r) => new Vec2(s.Dx * asp - _vel.X * (now - r.T), s.Dy * asp - _vel.Y * (now - r.T)).Length;
+        // after Restart the prediction uses the drift learnt before the press until three new samples are in. It may be
+        // wrong (a slow turn taken for drift, or a periodic error that went on meanwhile), so a shift that fits no drift at
+        // all fits too; otherwise its samples would never be learnt and every frame dropped. After Reset the drift is
+        // zero until then: both are the same
+        double Fit(FieldShiftResult s, Ref r) => _velSamples.Count < 3 ? Math.Min(Residual(s, r), new Vec2(s.Dx * asp, s.Dy * asp).Length) : Residual(s, r);
         // while the drift is not established the residual is the raw shift: at longer frame intervals than FrameSeconds a
         // drift up to MaxDriftArcsecPerS moves the field further per frame, so that much more may be learnt
         double Learning(Ref r) => _velCount < o.DriftFrames ? o.MaxDriftArcsecPerS * Math.Max(0, now - r.T - (n - r.N) * o.FrameSeconds) : 0;
@@ -221,7 +238,7 @@ public sealed class StabilityMonitor {
         bool smear = double.IsFinite(frame.Smear) && frame.Smear > bas + o.SmearPx && frame.Smear > o.SmearFactor * bas;
         // learn the drift from this frame's shift, then judge the frame against it. Not from smeared frames, and not from
         // a jump (a turned screw): only shifts within the jump threshold of the current prediction can be drift
-        if (sPrev != null && !smear && Residual(sPrev, prevRef) <= o.JumpArcsec + Drift(prevRef) + Learning(prevRef)) {
+        if (sPrev != null && !smear && Fit(sPrev, prevRef) <= o.JumpArcsec + Drift(prevRef) + Learning(prevRef)) {
             double age = Math.Max(1e-3, now - prevRef.T);
             _velSamples.Add(new Vec2(sPrev.Dx * asp / age, sPrev.Dy * asp / age));
             if (_velSamples.Count > o.DriftFrames) _velSamples.RemoveAt(0);
@@ -229,7 +246,7 @@ public sealed class StabilityMonitor {
         }
         // no consistent shift although both frames have stars: the field changed completely
         bool lost = prev != null && sPrev == null && prev.Count >= o.MinMatches && frame.Points.Count >= o.MinMatches;
-        bool moving = smear || lost || (sPrev != null && Residual(sPrev, prevRef) > o.SteadyArcsec + Drift(prevRef));
+        bool moving = smear || lost || (sPrev != null && Fit(sPrev, prevRef) > o.SteadyArcsec + Drift(prevRef));
         // a frame with too few stars (cloud) cannot be compared with: the older reference stays
         bool enoughStars = frame.Points.Count >= o.MinMatches;
         if (enoughStars) _last[key] = new Ref(frame.Points, n, now);
@@ -243,7 +260,7 @@ public sealed class StabilityMonitor {
             // compare with where the field was before the disturbance (same focus)
             if (_anchor.TryGetValue(key, out var anc)) {
                 var sA = FieldShift.Compute(anc.Points, frame.Points, Math.Max(tolPx, 3) + Drift(anc) / asp, o.MinMatches, o.MaxPoints);
-                if (sA == null || Residual(sA, anc) > o.JumpArcsec + Drift(anc)) _jump = true;
+                if (sA == null || Fit(sA, anc) > o.JumpArcsec + Drift(anc)) _jump = true;
             }
             if (_settled >= o.SettleFrames) {
                 state = StabilityState.Stable; accept = true; reset = _jump;

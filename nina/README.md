@@ -42,7 +42,7 @@ Test guide for beta testers: [TESTING.md](TESTING.md).
 3. **Manual / without a focuser:** you defocus by hand; after 3 frames the banner asks you to turn through focus. The plugin reads the side from the image (parallax of the baffle shadow; an RC has no field-linear coma, so this works at any defocus). Swapped sides are detected and corrected.
 4. Turn the screws as listed. **In ↻** = push screw in (loosen the pull screw first): the primary moves towards the secondary there, the secondary towards the primary, the tilter pushes the camera away. The **shake protection** discards frames while the telescope swings and restarts the window after a field jump.
    - It follows a slowly wandering field (unguided mount, imprecise polar alignment, periodic error of a harmonic drive) up to about 0.75" per second, at 3.5 as at 8 s per frame; only sudden jumps count as a turn. It follows a fast periodic error (period under about 4 min) less well at long frame intervals.
-   - Limits: a screw turned very slowly (a few degrees over a minute) looks like drift, and the **tilter** does not shift the field at all. Afterwards press **Stop** and **Start** (every start begins with an empty measurement window) or "Measure again".
+   - Limits: the **tilter** does not shift the field at all, and a screw turned very slowly (a few degrees over a minute) looks like drift. Afterwards press **“I turned a screw”**: the button starts a new measurement window; the learnt drift of the mount is kept and checked against the next frames, so a drifting mount costs no frames. Always press it after the tilter, at the mirrors only after a very slow turn.
 
 <img src="../docs/images/nina-banner-states.png" width="626" alt="The three banner colours: grey 'Don't touch: the focuser measures both sides of focus.', amber 'Turn the screws as listed, then let go. The measurement notices the turn and restarts.', green 'Done: coma, astigmatism and focal-plane tilt are within tolerance.'">
 
@@ -59,7 +59,7 @@ Own server on port **1891** (CORS, no dependencies, can be switched off).
 | GET | `/api/rc-collimation/events?lang=de\|en` | Server-Sent Events, a `result` per frame |
 | GET | `/api/rc-collimation/preview.png` | preview with donut fits |
 | GET / POST | `/api/rc-collimation/settings` | `defocusMM`, `exposureSeconds`, `workflow` (0 automatic, 1 manual), `binning`, `manualDefocusMM`, `focalLengthOverride`, `fRatioOverride`, `pixelSizeOverride` (0 = N.I.N.A.), `reducerFactor` |
-| POST | `/api/rc-collimation/start`, `stop`, `reset`, `flip`, `remeasure` | control |
+| POST | `/api/rc-collimation/start`, `stop`, `reset`, `flip`, `remeasure` | control; `reset` = “I turned a screw”: new measurement window, the learnt drift stays |
 | POST | `/api/rc-collimation/tip/{index}` | apply the assistant's suggestion |
 
 Important fields in `status`:
@@ -82,7 +82,7 @@ Important fields in `status`:
 |---|---|
 | `src/CollimationRC.Core` | measurement core without N.I.N.A. (net8.0): RC ray tracer, donut analysis, field models (coma, astigmatism, size), solver, shake protection, assistant (DE/EN), session, workflow, HTTP server |
 | `src/CollimationRC.Plugin` | plugin (net8.0-windows, WPF): manifest, dock panel with the measurement loop, texts DE/EN, settings per profile, HTTP binding, Advanced API bridge |
-| `tests/CollimationRC.Core.Tests` | xUnit, 103 tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 107 tests |
 | `touch-n-stars/` | Touch 'N' Stars page |
 
 ```bash
@@ -97,7 +97,7 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-The tests check the RC optics model against JS (design, coma, centre, α, γ, T, field curvature, parallax, Jacobian, tolerances, screw conversion), the measurement pipeline for all three measurement plans and the calibrated one-side path against the JS results (identical donut counts, coma to 0.1 µm, centre to 0.05 mm, T to 0.03 mrad, error bars and screw turns), the physics against the truth, the shake protection (including drift, a slowly turned screw, a calm periodic error, the frame interval, a frame with too few stars), the reused frame buffers (same result as fresh ones), focus-side reading and swap detection, the workflow, the assistant, edge cases and the HTTP server.
+The tests check the RC optics model against JS (design, coma, centre, α, γ, T, field curvature, parallax, Jacobian, tolerances, screw conversion), the measurement pipeline for all three measurement plans and the calibrated one-side path against the JS results (identical donut counts, coma to 0.1 µm, centre to 0.05 mm, T to 0.03 mrad, error bars and screw turns), the physics against the truth, the shake protection (including drift, a slowly turned screw, a calm periodic error, the frame interval, a frame with too few stars, the restart with “I turned a screw” that keeps the learnt drift), the reused frame buffers (same result as fresh ones), focus-side reading and swap detection, the workflow, the assistant, edge cases and the HTTP server.
 
 ## Open items
 

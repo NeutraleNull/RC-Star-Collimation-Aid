@@ -145,9 +145,14 @@ public sealed class CollimationSession {
         Scope = Scope with { PrimaryScrews = primary, SecondaryScrews = secondary, TilterScrews = tilter };
     }
 
-    /// <summary>Forget all frames and the shake-protection history, e.g. after the user turned a screw.
+    /// <summary>Forget all frames and the shake-protection history, the learnt drift too (a new run).
     /// The calibration stays: it describes the model error, which does not change with the screws.</summary>
     public void Reset() { ClearWindow(); Stability.Reset(); }
+
+    /// <summary>The user turned a screw: new measurement window, the shake protection forgets the field but keeps the
+    /// learnt drift as its start value (<see cref="StabilityMonitor.Restart"/>). The only restart after a tilter turn,
+    /// which does not move the field.</summary>
+    public void Restart() { ClearWindow(); Stability.Restart(); }
 
     /// <summary>Forget the frames only (new measurement window, e.g. phase 1 restarted).</summary>
     public void ClearWindow() => _frames.Clear();

@@ -13,6 +13,8 @@
 //   hand      wobble 2-12" while touched, then a damped ring-down (ScreenAtmosphere.kick)
 //   push      the mount gives a little when the hand lets go: pointing step
 //   sky       mount drift, periodic error, wind gusts, a seeing burst, a cloud
+//   press     the user presses "I turned a screw" (session.restart(), the plugin's button; variant reset: session.reset(),
+//             which forgets the learnt drift too)
 // Field shift per degree of screw turn (experiments/screw_shift.mjs, 8" f/8): primary 7.8", secondary 10.0",
 // tilter 0 (it tilts the sensor about its centre).
 // Every frame is rendered with the mirror state at mid-exposure; the field motion during the exposure (mirror
@@ -25,9 +27,10 @@
 // changed by more than a quarter tolerance (coma, centre or T) from where it is now.
 //
 // Usage: node experiments/stability_stress.mjs [scen=all|a,b] [wf=auto,manual] [seeds=3] [seed0=1] [cs=0|1] [bin=2]
-//        [items=name:seed,...] [variant=new|old|accelN] [out=results/stress/runs.json] [check=1]
+//        [items=name:seed,...] [variant=new|old|accelN|reset] [out=results/stress/runs.json] [check=1]
 //        variant old: without drift tracking (maxDriftArcsecPerS 0); accelN: the core with maxDriftAccel = N/10 " per frame
-//        per frame at 3.5 s (core: accel3). check=1: only the field-shift calibration check.
+//        per frame at 3.5 s (core: accel3); reset: a press forgets everything (session.reset(true)) instead of
+//        session.restart(). check=1: only the field-shift calibration check.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -56,6 +59,8 @@ const fumble = [
   { t: 12.5, dur: 0.6, m: 'primary', i: 0, deg: -0.5 },
 ];
 const slowSec = { turns: [{ t: 0, dur: 40, m: 'secondary', i: 1, deg: 3 }], hands: [{ t: 0, dur: 40, amp: 2 }] };
+const slowPri = { turns: [{ t: 0, dur: 60, m: 'primary', i: 1, deg: 5 }], hands: [{ t: 0, dur: 60, amp: 2 }] };
+const tilterTurn = { turns: [{ t: 0, dur: 4, m: 'tilter', i: 0, deg: 60 }], hands: [{ t: 0, dur: 5, amp: 6 }] };
 export const SCENARIOS = {
   ruhe: { label: 'Ruhe (Referenz)', ev: () => ({}) },
   fein: { label: 'Haupt 3° in 2 s', ev: () => ({ turns: [{ t: 0, dur: 2, m: 'primary', i: 0, deg: 3 }], hands: [{ t: 0, dur: 3, amp: 8 }] }) },
@@ -68,8 +73,8 @@ export const SCENARIOS = {
   nachrutschen: { label: 'Haupt 5°, rutscht nach 25 s 0,5° nach', ev: () => ({
     turns: [{ t: 0, dur: 2, m: 'primary', i: 0, deg: 5 }], hands: [{ t: 0, dur: 3, amp: 8 }], slips: [{ t: 25, m: 'primary', i: 0, deg: 0.5 }] }) },
   langsam_fang: { label: 'Fang 3° ganz langsam (40 s)', ev: () => slowSec },
-  langsam_haupt: { label: 'Haupt 5° ganz langsam (60 s)', ev: () => ({ turns: [{ t: 0, dur: 60, m: 'primary', i: 1, deg: 5 }], hands: [{ t: 0, dur: 60, amp: 2 }] }) },
-  tilter: { label: 'Tilter 60° in 4 s (Feld bleibt stehen)', ev: () => ({ turns: [{ t: 0, dur: 4, m: 'tilter', i: 0, deg: 60 }], hands: [{ t: 0, dur: 5, amp: 6 }] }) },
+  langsam_haupt: { label: 'Haupt 5° ganz langsam (60 s)', ev: () => slowPri },
+  tilter: { label: 'Tilter 60° in 4 s (Feld bleibt stehen)', ev: () => tilterTurn },
   hand_ohne: { label: 'Hand am Tubus, nichts gedreht', ev: () => ({ hands: [{ t: 0, dur: 8, amp: 12 }], pushes: [{ t: 8, amp: 6 }] }) },
   verdeckt: { label: 'Haupt 2°, Montierung gibt genau dagegen nach', ev: () => ({
     turns: [{ t: 0, dur: 2, m: 'primary', i: 0, deg: 2 }], hands: [{ t: 0, dur: 3, amp: 8 }], pushes: [{ t: 3, cancel: 0.9 }] }) },
@@ -83,6 +88,13 @@ export const SCENARIOS = {
   drift075: { label: 'Drift 0,75″/s, nichts gedreht', ev: () => ({ drift: 0.75, end: 200 }) },
   drift_gefummel: { label: 'Drift 0,5″/s + PE ±20″ + Gefummel', ev: () => ({ drift: 0.5, pe: { amp: 20, period: 288 }, turns: fumble, hands: [{ t: 0, dur: 14, amp: 12 }], pushes: [{ t: 14, amp: 4 }] }) },
   drift_langsam: { label: 'Drift 0,5″/s + Fang 3° langsam', ev: () => ({ ...slowSec, drift: 0.5 }) },
+  // with the button "I turned a screw" (presses: s after the touch)
+  tilter_knopf: { label: 'Tilter 60° in 4 s, dann Knopf', ev: () => ({ ...tilterTurn, presses: [{ t: 7 }] }) },
+  drift_tilter_knopf: { label: 'Drift 0,5″/s + PE, Tilter 60°, Knopf', ev: () => ({ ...tilterTurn, drift: 0.5, pe: { amp: 20, period: 288 }, presses: [{ t: 7 }] }) },
+  drift_fang_knopf: { label: 'Drift 0,5″/s + PE, Fang 1°, Knopf', ev: () => ({
+    turns: [{ t: 0, dur: 1.5, m: 'secondary', i: 0, deg: 1 }], hands: [{ t: 0, dur: 3, amp: 8 }], drift: 0.5, pe: { amp: 20, period: 288 }, presses: [{ t: 8 }] }) },
+  langsam_haupt_knopf: { label: 'Haupt 5° langsam (60 s), Knopf', ev: () => ({ ...slowPri, presses: [{ t: 62 }] }) },
+  drift_langsam_knopf: { label: 'Drift 0,5″/s + Fang 3° langsam, Knopf', ev: () => ({ ...slowSec, drift: 0.5, presses: [{ t: 42 }] }) },
 };
 
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -97,7 +109,8 @@ class Hands {
     const at = (x) => ({ ...x, t: T0 + shift + x.t });
     this.turns = (ev.turns ?? []).map(at); this.slips = (ev.slips ?? []).map(at);
     this.hands = (ev.hands ?? []).map(at); this.seeingEv = (ev.seeing ?? []).map(at); this.clouds = (ev.clouds ?? []).map(at);
-    const ends = [...this.turns.map((x) => x.t + x.dur), ...this.slips.map((x) => x.t), ...this.hands.map((x) => x.t + x.dur),
+    this.presses = (ev.presses ?? []).map(at).map((x) => x.t); // "I turned a screw" (absolute s)
+    const ends = [...this.presses, ...this.turns.map((x) => x.t + x.dur), ...this.slips.map((x) => x.t), ...this.hands.map((x) => x.t + x.dur),
       ...this.seeingEv.map((x) => x.t + x.dur), ...this.clouds.map((x) => x.t + x.dur), T0 + shift + (ev.end ?? 0)];
     this.lastEvent = Math.max(T0 + shift, ...ends);
     this.pTraced = [0, 0]; this.gen = 0; // mount pointing already in the traced star directions (rad), re-traces so far
@@ -212,7 +225,7 @@ class CsCore {
     if (pixels) ok = this.p.stdin.write(Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength));
     if (!ok) await new Promise((r) => this.p.stdin.once('drain', r));
   }
-  frame(k, fr, focus, cal, time) { return this._send({ k, W: fr.W, H: fr.H, focus, exp: EXP, cal: cal ?? null, time }, fr.data); }
+  frame(k, fr, focus, cal, time, press = null) { return this._send({ k, W: fr.W, H: fr.H, focus, exp: EXP, cal: cal ?? null, time, press }, fr.data); }
   async close() { this.p.stdin.end(); await this.done; return this.lines; }
 }
 // same mapping as experiments/09_export_fixtures.mjs
@@ -254,7 +267,7 @@ export async function run(name, wf, seed, { cs = false, variant = 'new' } = {}) 
   const rows = [];
   const stars0 = e.stars;
   let gen = 0;
-  let focusPos = FOCUS;
+  let focusPos = FOCUS, tPrev = -Infinity;
   for (let k = 0; ; k++) {
     const focus = wf === 'auto' ? e.workflow.nextFocus(e.session, focusPos) : FOCUS;
     focusPos = focus;
@@ -279,15 +292,19 @@ export async function run(name, wf, seed, { cs = false, variant = 'new' } = {}) 
     const an = analyseFrame(fr);
     const window0 = e.session.frames.map((f) => f.id); // the window before this frame (for judging a restart)
     const cal = wf === 'auto' ? e.workflow.home : undefined;
+    // "I turned a screw" pressed since the previous exposure started: the plugin restarts before its next capture
+    const press = H.presses.some((tp) => tp > tPrev && tp <= e.atm.t) ? (variant === 'reset' ? 'reset' : 'restart') : null;
+    tPrev = e.atm.t;
+    if (press === 'restart') e.session.restart(); else if (press === 'reset') e.session.reset(true);
     const m = e.session.addFrame(an, { id: k, focus, exp: EXP, pixMM: r.scope.pixMM, calSide: cal, time: e.atm.t });
     e.workflow.update(e.session, m, focus, tol);
-    if (core) await core.frame(k, fr, focus, cal, e.atm.t);
+    if (core) await core.frame(k, fr, focus, cal, e.atm.t, press);
     const stale = e.session.frames.filter((f) => diff(frameTruth.get(f.id), now) > 0.25).length;
     const dropped = m.stability.reset ? Math.max(0, ...window0.map((id) => diff(frameTruth.get(id), now))) : null;
     const meas = m.meas;
     const err = (k2, t2) => (meas ? len([meas[k2][0] - now[k2][0], meas[k2][1] - now[k2][1]]) / t2 : null);
     rows.push({
-      k, t: +tMid.toFixed(2), focus, phase: e.workflow.phase, refining: e.workflow.refining,
+      k, t: +tMid.toFixed(2), focus, phase: e.workflow.phase, refining: e.workflow.refining, press,
       state: m.stability.state, accept: m.accepted, reset: m.stability.reset, reason: m.stability.reason,
       shift: m.stability.shiftArcsec, drift: m.stability.driftArcsecPerFrame, donuts: an.items.length, smear: an.stats.edgeSmear,
       win: e.session.frames.length, stale, resetDiscards: dropped, mode: m.measMode,
@@ -297,7 +314,7 @@ export async function run(name, wf, seed, { cs = false, variant = 'new' } = {}) 
     });
   }
   const csRows = core ? await core.close() : null;
-  return { name, wf, seed, variant, bin: BIN, tol: { coma: tol.coma, centre: tol.centre, T: tol.T }, firstEvent: H.firstEvent, lastEvent: H.lastEvent, rows, cs: csRows };
+  return { name, wf, seed, variant, bin: BIN, tol: { coma: tol.coma, centre: tol.centre, T: tol.T }, firstEvent: H.firstEvent, lastEvent: H.lastEvent, presses: H.presses, rows, cs: csRows };
 }
 
 // field-shift calibration check: a turned screw (ray trace) and the equivalent image motion must move the field alike

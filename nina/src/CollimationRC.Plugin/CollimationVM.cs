@@ -502,7 +502,8 @@ public class CollimationVM : DockableVM {
                     focusMM = Settings.ManualDefocusMM;
                 }
                 CurrentFocusMM = focusMM;
-                if (_resetRequested) { _resetRequested = false; _session?.Reset(); }
+                // "I turned a screw": new window; the shake protection keeps the learnt drift as its start value
+                if (_resetRequested) { _resetRequested = false; _session?.Restart(); }
 
                 // ---- capture ----
                 short bin = CaptureBinning(cam);

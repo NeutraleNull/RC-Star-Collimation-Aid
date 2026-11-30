@@ -36,7 +36,8 @@ Stürzt N.I.N.A. ab oder friert ein, ist das der wichtigste Befund. Bitte mit Lo
 1. Sternreiches Feld mit Sternen bis in die Ecken, scharfstellen, **Start**.
    - Mit Fokussierer läuft es **automatisch**: Herantasten, dann Phase 1 abwechselnd intra/extra (etwa 1 Minute), danach bleibt der Fokussierer zum Justieren stehen.
    - Ohne Fokussierer etwa 3 mm selbst rausfahren; nach 3 Bildern fordert das Banner auf, durch den Fokus zu drehen.
-2. Den Schraubenlisten folgen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen). Das Plugin verwirft wackelnde Bilder und startet nach jeder Drehung selbst neu.
+2. Den Schraubenlisten folgen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen). Das Plugin verwirft wackelnde Bilder und startet nach jeder Drehung an den Spiegeln selbst neu.
+   - Nach dem Tilter (er verschiebt das Sternfeld nicht) und nach sehr langsamem Drehen „Ich habe gedreht“ drücken. Interessant: Gehen danach Bilder verloren, obwohl die Montierung nur driftet?
    - Ziel: Koma, Astigmatismus-Zentrum und Tilt zeigen „✓ In Toleranz“, das Banner wird grün.
    - Nicht nur die Koma in der Mitte jagen: Ein RC, der in der Mitte komafrei ist, kann trotzdem dejustiert sein (das Astigmatismus-Zentrum zeigt es).
 3. Uns interessiert:

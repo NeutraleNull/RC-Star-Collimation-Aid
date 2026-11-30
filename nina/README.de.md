@@ -42,7 +42,7 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 3. **Manuell / ohne Fokussierer:** Du defokussierst von Hand; nach 3 Bildern fordert dich das Banner auf, durch den Fokus zu drehen. Das Plugin liest die Seite aus dem Bild (Parallaxe des Blendenschattens; ein RC hat keine feldlineare Koma, deshalb klappt das bei jedem Defokus). Vertauschte Seiten werden erkannt und korrigiert.
 4. Schrauben nach der Liste drehen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen): Der Hauptspiegel geht dort zum Fangspiegel, der Fangspiegel zum Hauptspiegel, der Tilter drückt die Kamera weg. Der **Wackelschutz** verwirft Bilder, solange das Teleskop schwingt, und startet das Fenster nach einem Feldsprung neu.
    - Ein langsam wanderndes Feld (ungeführte Montierung, ungenaue Polausrichtung, periodischer Fehler eines Harmonic-Getriebes) verfolgt er bis etwa 0,75″ pro Sekunde, bei 3,5 wie bei 8 s je Bild; nur plötzliche Sprünge gelten als Drehung. Einem schnellen periodischen Fehler (Periode unter etwa 4 min) folgt er bei langem Bildtakt schlechter.
-   - Grenzen: Eine sehr langsam gedrehte Schraube (einige Grad über eine Minute) sieht wie Drift aus, und der **Tilter** verschiebt das Feld gar nicht. Danach **Stop** und **Start** drücken (jeder Start beginnt mit leerem Messfenster) oder „Neu vermessen“.
+   - Grenzen: Der **Tilter** verschiebt das Feld gar nicht, und eine sehr langsam gedrehte Schraube (einige Grad über eine Minute) sieht wie Drift aus. Danach **„Ich habe gedreht“** drücken: Der Knopf startet ein neues Messfenster; die gelernte Drift der Montierung bleibt und wird an den nächsten Bildern überprüft, so kostet eine driftende Montierung keine Bilder. Nach dem Tilter immer drücken, an den Spiegeln nur nach sehr langsamem Drehen.
 
 <img src="../docs/images/nina-banner-states-de.png" width="626" alt="Die drei Banner-Farben: grau „Nicht anfassen: Der Fokussierer misst beide Fokusseiten.“, bernstein „Schrauben nach der Liste drehen, dann loslassen. Die Messung erkennt die Drehung und startet neu.“, grün „Fertig: Koma, Astigmatismus und Bildfeld-Tilt sind in Toleranz.“">
 
@@ -59,7 +59,7 @@ Eigener Server auf Port **1891** (CORS, ohne Abhängigkeiten, abschaltbar).
 | GET | `/api/rc-collimation/events?lang=de\|en` | Server-Sent Events, ein `result` pro Bild |
 | GET | `/api/rc-collimation/preview.png` | Vorschau mit Donut-Fits |
 | GET / POST | `/api/rc-collimation/settings` | `defocusMM`, `exposureSeconds`, `workflow` (0 automatisch, 1 manuell), `binning`, `manualDefocusMM`, `focalLengthOverride`, `fRatioOverride`, `pixelSizeOverride` (0 = N.I.N.A.), `reducerFactor` |
-| POST | `/api/rc-collimation/start`, `stop`, `reset`, `flip`, `remeasure` | Steuerung |
+| POST | `/api/rc-collimation/start`, `stop`, `reset`, `flip`, `remeasure` | Steuerung; `reset` = „Ich habe gedreht“: neues Messfenster, die gelernte Drift bleibt |
 | POST | `/api/rc-collimation/tip/{index}` | Vorschlag des Assistenten übernehmen |
 
 Wichtige Felder in `status`:
@@ -82,7 +82,7 @@ Wichtige Felder in `status`:
 |---|---|
 | `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
 | `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
-| `tests/CollimationRC.Core.Tests` | xUnit, 103 Tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 107 Tests |
 | `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash
@@ -97,7 +97,7 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz (auch Drift, langsam gedrehte Schraube, ruhiger periodischer Fehler, Bildtakt, Bild mit zu wenigen Sternen), die wiederverwendeten Bildpuffer (gleiches Ergebnis wie frisch), das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
+Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz (auch Drift, langsam gedrehte Schraube, ruhiger periodischer Fehler, Bildtakt, Bild mit zu wenigen Sternen, Neustart mit „Ich habe gedreht“, der die gelernte Drift behält), die wiederverwendeten Bildpuffer (gleiches Ergebnis wie frisch), das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
 
 ## Offen
 

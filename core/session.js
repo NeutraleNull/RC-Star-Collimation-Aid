@@ -123,6 +123,13 @@ export class CollimationSession {
     if (withStability) this.stability.reset();
   }
 
+  /** The user turned a screw: new window, the shake protection forgets the field but keeps the learnt drift as its
+   *  start value (StabilityMonitor.restart). The only restart after a tilter turn, which does not move the field. */
+  restart() {
+    this.frames = [];
+    this.stability.restart();
+  }
+
   /** Frames of the window on one focus side (sgn = +1 / -1) that carry samples. */
   count(sgn) { return this.frames.filter((f) => f.samples.length && Math.sign(f.focus) === sgn).length; }
 

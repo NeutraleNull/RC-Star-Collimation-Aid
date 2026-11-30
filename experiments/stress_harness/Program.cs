@@ -32,6 +32,9 @@ while (ReadHeader() is string text) {
     Buffer.BlockCopy(bytes, 0, data, 0, n);
     int? cal = h.TryGetProperty("cal", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : null;
     double? time = h.TryGetProperty("time", out var tm) && tm.ValueKind == JsonValueKind.Number ? tm.GetDouble() : null;
+    // "I turned a screw" before this frame: Restart (the plugin's button), or Reset (forgets the learnt drift too)
+    string press = h.TryGetProperty("press", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() : null;
+    if (press == "restart") session.Restart(); else if (press == "reset") session.Reset();
     var r = session.AddFrame(data, w, ht, h.GetProperty("focus").GetDouble(), h.GetProperty("exp").GetDouble(), cal, time);
     var s = r.Stability;
     output.WriteLine(JsonSerializer.Serialize(new {
