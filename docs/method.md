@@ -13,7 +13,7 @@ How a Ritchey–Chrétien (RC) is collimated from defocused stars, what the work
 - **Coma-free is not collimated.** Tilting the secondary about its coma-free pivot (about 18 cm behind it) leaves the field free of coma but moves the astigmatism centre by 4.9 mm per mrad. That is why the astigmatism is measured over the whole field.
 - **Which screw does what** (ray tracer, 8″ f/8): per degree of screw turn, primary and secondary cause about the same coma; the secondary moves the astigmatism centre 3.5 times as much as the primary. The camera tilter acts on T only. The solver uses all of this with the Jacobian of the ray tracer; the folk rule "secondary for coma, primary for astigmatism" is only roughly right.
 - **Accuracy:** 8″ f/8, APS-C, 2″ seeing, both focus sides, one minute: coma 0.39 µm, astigmatism centre 0.10 mm, T 0.22 mrad (medians). The tolerances are 2.75 µm, 2.08 mm and 2.97 mrad. After one correction the telescope sits at 0.14, 0.05 and 0.08 of the tolerances.
-- **Workflow:** as in the Newton sister project. Phase 1 measures both focus sides with the focuser and calibrates the one-side reference; phase 2 keeps the focuser still while you turn, and the shake protection restarts the measurement after each turn.
+- **Workflow:** as in the Newton sister project. Phase 1 measures both focus sides with the focuser and calibrates the one-side reference; phase 2 keeps the focuser still while you turn, and the shake protection restarts the measurement after each turn. It follows a drifting mount (up to 0.86″/s, also at 5–8 s per frame; Tables 7.4, 7.5).
 
 ## 1. Physics
 
@@ -120,7 +120,21 @@ Taken over from the Newton project (`core/workflow.js`, `core/stability.js`):
 
 - **Phase 1** (measure): the focuser alternates between +d and −d until coma, centre and T are known to a quarter of their tolerance (at least 4, at most 12 frames per side). The one-side reference (shadow, astigmatism scale, vignetting) is calibrated along the way.
 - **Phase 2** (adjust): the focuser stays on the starting side while you turn; once the telescope has been calm for 3 frames, the other side is taken in again.
-- **Shake protection:** frames taken while the telescope still swings are discarded; a field jump after a turn restarts the measurement window.
+- **Shake protection:** frames taken while the telescope still swings are discarded; a field jump after a turn restarts the measurement window. The rule is the same as in the Newton project (method there, section on the shake protection); here are the RC numbers.
+  - Each frame is compared with the last frame at the same focuser position: the shift that most star pairs of the 25 brightest donuts agree on. "Steady" means at most 3" from where the field should be by now, plus 0.5" per frame of age of the reference. After a disturbance and 2 steady frames the window restarts if the field sits more than 6" away from where it was before the disturbance.
+  - **Field shift per degree of screw turn** (ray tracer, `experiments/screw_shift.mjs`; the whole field shifts alike):
+
+    | | Primary | Secondary | Tilter |
+    |---|---|---|---|
+    | RC 8" f/8: field shift per degree | 7.8" | 10.0" | 0 |
+    | Coma per degree (tolerances) | 0.18 | 0.18 | 0 |
+    | Centre / T per degree (tolerances) | 0.02 / 0 | 0.06 / 0.03 | 0 / 0.01 |
+    | RC 10" f/8: field shift per degree | 6.2" | 8.5" | 0 |
+
+    The jump threshold of 6" is 0.8° at the primary or 0.6° at the secondary, i.e. 0.14 or 0.11 tolerances of coma. Smaller turns go unnoticed and hardly change the collimation. The thresholds of the Newton project therefore fit the RC as well.
+  - **Tilter:** it tilts the camera about the sensor centre and does not shift the field. A tilter turn therefore never restarts the window, with or without drift tracking. It also changes little: 1° is 0.01 tolerances of T, noticeable only from about 25°. The window (20 frames) then mixes old and new tilt for up to about 70 s. Remedy: after the tilter press Stop and Start (every start begins with an empty window) or "Measure again".
+  - **Drift:** an unguided mount, an imprecise polar alignment or the periodic error (PE) of the drive moves the field slowly. Its velocity ("/s) is the median of the last 5 shifts of unsmeared frames, each divided by the time since the reference frame; every comparison subtracts the drift expected since the reference. For this every frame carries its capture time (plugin: stopwatch before the exposure; without times 3.5 s per frame are assumed). At most 0.86"/s counts as drift; after the first 5 estimates it may change only as fast as the field accelerating at 0.0245"/s². A mount stays below that (PE ±20" over 288 s: 0.0095"/s²), a briskly turned screw does not.
+  - **Smear** is measured as the common direction of rim broadening (`stats.edgeSmear`). A steady drift hardly smears the RC donuts (rendered frames, binning 2, 2" seeing, 3 mm defocus: at rest median 0.16 px, with 1"/s of drift 0.20 px, with 2"/s 0.49 px; threshold 0.3 px above the own baseline). At 0.5-0.75"/s of drift no frame is therefore dropped for smear.
 - **Focus side from the image** (no focuser): the shadow parallax G turns with the focus side, a field-linear coma does not. For an RC, which has no field-linear coma, this works at any defocus, without restricting the comparison to similar donut sizes. Simulator (`experiments/focus_side.mjs`, 2 seeds, 3 reference frames at +3 mm, then single frames at ±1.5…5 mm):
 
   | | right | undecided | wrong | swapped sides recognised |
@@ -190,7 +204,7 @@ Per run: phase 1 until the accuracy goal, then "turn as advised" with ±20 % han
 | phase 1: coma / centre / T | 0.62 µm / 0.30 mm / 0.39 mrad | 0.61 µm / 0.24 mm / 0.53 mrad |
 | one side, 3 frames, calibrated: coma / centre | 0.89 µm / 0.68 mm | 1.04 µm / 0.58 mm |
 | one side, 3 frames, model reference only: coma / centre | 1.13 µm / 0.66 mm | 1.16 µm / 0.60 mm |
-| after re-measuring the other side: coma / centre / T | 0.58 µm / 0.22 mm / 0.34 mrad | 0.54 µm / 0.19 mm / 0.34 mrad |
+| after re-measuring the other side: coma / centre / T | 0.59 µm / 0.22 mm / 0.35 mrad | 0.54 µm / 0.19 mm / 0.34 mrad |
 | after one turn (median, tolerances): coma / centre / T | 0.85 / 0.17 / 0.18 | 0.9 / 0.13 / 0.19 |
 | within all tolerances after one turn | 9 of 12 | 9 of 12 |
 | turn detected, measurement restarted | 11 of 12 | 12 of 12 |
@@ -199,6 +213,53 @@ Per run: phase 1 until the accuracy goal, then "turn as advised" with ±20 % han
 - With only 3 frames on one side, the calibrated reference gains little; the one-side values stay at about a third of the tolerances, enough as live feedback while turning. The calibration pays off with longer one-side windows (offline: centre 0.12 mm against 0.4–0.5 mm uncalibrated).
 - After one turn with 20 % hand error, about three quarters of the runs are within all tolerances; the coma, which starts at 2–3 tolerances, sometimes needs a second round.
 - Shake protection: each turn cost 3 frames (median).
+
+### 7.4 Shake protection with drift, synthetic (`drift_stability.mjs`, binning 2, 10 runs of 10 min each)
+
+No rendering, only `core/stability.js`: star positions with 0.5″ of seeing motion per frame, smear as measured in rendered RC frames (section 5). Left without drift tracking (0.1.0), right the new rule. "Detected" means a restart during the turn or within the 8 frames after it. Automatic workflow unless stated otherwise.
+
+| | 3.5 s per frame | 5 s per frame | 8 s per frame |
+|---|---|---|---|
+| Drift 0.5″/s: dropped | 68 → 1 % | 98 → 3 % | 97 → 4 % |
+| Drift 0.75″/s: dropped | 99 → 2 % | 98 → 3 % | 97 → 4 % |
+| PE ±20″/288 s (+0.1″/s): dropped | 20 → 1 % | 45 → 3 % | 72 → 16 % |
+| PE ±20″/200 s: dropped | 48 → 2 % | 68 → 10 % | 81 → 80 % |
+| PE ±10″/120 s: dropped | 33 → 3 % | 60 → 30 % | 73 → 80 % |
+| PE ±20″/120 s: dropped | 75 → 76 % | 82 → 84 % | 95 → 90 % |
+| Drift 0.5″/s + primary 1° (7.8″): detected | 8 → 6 of 10 | 0 → 7 | 0 → 9 |
+| Drift 0.5″/s + secondary 1° (10″): detected | 8 → 10 | 0 → 10 | 0 → 10 |
+| Secondary 3° evenly in 40 s: detected | 10 → 5 | 10 → 10 | 10 → 10 |
+| Primary 5° evenly in 60 s: detected | 10 → 0 | 10 → 6 | 10 → 10 |
+| PE ±20″/288 s + primary 5° in 60 s: dropped, detected | 27 → 6 %, 10 → 0 | 51 → 19 %, 0 → 7 | 75 → 41 %, 8 → 0 |
+| the same, manual | 8 → 2 %, 10 → 1 | 21 → 5 %, 10 → 4 | 55 → 18 %, 0 → 10 |
+
+- **Drift and slow PE** are tracked at every frame interval. Before, the comparison with the old field position dropped almost every frame from about 0.3–0.5″/s on, and a turn then no longer showed up as a jump.
+- **A screw turned evenly without wobble:** the drift tracking takes it for drift. At the primary, 5° in 60 s move the field by 0.65″/s on average and accelerate it by up to 0.065″/s²; at 3.5 s per frame the acceleration limit (0.0245″/s²) does not catch that. In rendered frames with the hand on the tube the telescope wobbles meanwhile, and the turn is detected (Table 7.5).
+  - A stricter limit helps here only in the synthetic test: with 0.016 or 0.012″/s² (0.2 or 0.15″ per frame² at 3.5 s), 8 or 10 of 10 are detected. In exchange it drops 14 or 27 % instead of 2.5 % with PE ±10″/120 s, and 3 or 18 % instead of 2 % with ±20″/200 s.
+- **Fast PE at a long frame interval** (8 s, ±20″/200 s and ±10″/120 s) is not tracked, as in the Newton project: the median of the last 5 samples lags too far behind. ±20″ in 120 s is above the acceleration limit already at 3.5 s.
+- **PE and a slow turn at 8 s:** in the automatic workflow the turn is not detected in time (0 of 10, as in the Newton project); in the manual one 10 of 10.
+
+### 7.5 Shake protection in the stress test (`stability_stress.mjs`, rendered frames, binning 2, 3.5 s per frame)
+
+Rendered frames (ray tracer and phase-screen seeing), evaluated by the whole measurement chain. The hand turns with backlash, creep and wobble; the mount drifts, gives way or has PE. 3 runs per scenario, 6 for the slow turns. Counted from the touch; left without drift tracking (0.1.0), right the new rule.
+
+| Scenario | dropped (automatic / manual) | needless restarts per run | needed restart | max. coma error from 5 frames on (tolerances) |
+|---|---|---|---|---|
+| At rest | 2 / 2 % → 2 / 2 % | 0 → 0 | – | 0.28 → 0.28 |
+| Drift 0.5″/s + PE ±20″/288 s | 41 / 26 % → 5 / 7 % | 5.3 / 3.7 → 0 | – | 0.46 → 0.30 |
+| Drift 0.75″/s | 100 / 56 % → 5 / 5 % | 0 / 16 → 0 | – | – / 0.44 → 0.27 |
+| Drift + PE + fumbling (secondary ±, primary ±) | 35 / 18 % → 18 / 17 % | 0.7 / 0 → 0 | 6/6 → 6/6 | 0.27 → 0.35 |
+| Drift 0.5″/s + secondary 3° in 40 s | 77 / 31 % → 28 / 26 % | 2.7 / 0 → 0 | 6/6 → 6/6 | 0.33 → 0.36 |
+| Primary 5° evenly in 60 s | 34 / 31 % → 35 / 34 % | 0 → 0 | 12/12 → 12/12 | 0.60 → 0.67 |
+| Secondary 3° evenly in 40 s | 29 / 26 % → 29 / 26 % | 0 → 0 | 12/12 → 12/12 | 0.58 → 0.58 |
+
+- **Without drift** the new rule decides like the old one: primary 3° in 2 s, +20°/−4°, quarter turn of the secondary, fumbling, hand on the tube, wind gusts, seeing burst and cloud frame by frame alike; with secondary 0.3° and with the slipping mirror a few frames fewer are dropped.
+- **Limits, the same with and without drift tracking:** a tilter turn (60° in 4 s) does not move the field and restarts nothing; old frames stay in the window for up to 72 s. If the mount gives way exactly against the field shift of a turn, up to 74 s.
+- **Limit 0.016″/s² instead of 0.0245″/s²:** the same decisions in all rendered runs.
+- **C# against JS:** 114 runs with 8,370 frames through both cores, 0 differing decisions (state, acceptance, restart, measurement plan, window); coma, centre and T equal to 0.000 tolerances.
+- **Simulator:** the mount turns the star directions themselves; once it has moved by 2″ since the last ray trace, the stars are traced again, and the rest is image motion. As pure image motion, the donuts kept the shape of their old field point, and with the RC's field curvature an apparent error of T of several tolerances built up after a few minutes of drift.
+
+**Parameters:** the same as in the Newton project (3″ / 6″ per comparison, 0.5″ per frame of age, at most 0.86″/s of drift, 0.0245″/s² of acceleration). The jump threshold corresponds to 0.8° at the primary and 0.6° at the secondary, i.e. 0.14 and 0.11 tolerances of coma. A stricter acceleration limit would only detect the screw turned evenly and without wobble better, but it costs frames with faster PE and changed nothing in the stress test.
 
 ## 8. Integration with N.I.N.A. and Touch 'N' Stars
 
@@ -226,6 +287,9 @@ Per run: phase 1 until the accuracy goal, then "turn as advised" with ±20 % han
 | `experiments/budget_mc.mjs`, `budget_summary.mjs` | conditions, sensors, model errors, measurement plans (Tables 7.1, 7.2) |
 | `experiments/two_phase.mjs` | automatic workflow with shake protection and calibration (Table 7.3) |
 | `experiments/focus_side.mjs` | focus side from the image and detection of swapped sides (section 5) |
+| `experiments/screw_shift.mjs` | field shift, coma, centre and T per degree of screw turn (section 5) |
+| `experiments/drift_stability.mjs` | shake protection with drift, synthetic: dropped frames, detected turns (Table 7.4) |
+| `experiments/stability_stress.mjs`, `stability_stress_summary.mjs` | stress test of the shake protection on rendered frames, with the C# core through `experiments/stress_harness` (Table 7.5) |
 | `experiments/09_export_fixtures.mjs` | test images and reference results for the C# tests |
 | `experiments/10_tns_locales.mjs` | Touch 'N' Stars texts from the assistant |
 

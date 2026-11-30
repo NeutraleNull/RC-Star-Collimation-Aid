@@ -165,7 +165,9 @@ public sealed class CollimationSession {
     /// <see cref="ReadSide"/> only the starting assumption for the side</param>
     /// <param name="calibrationSide">Focus side (+1 / -1) the shadow calibration is made for, i.e. the side that will
     /// be kept for one-side measurements (automatic workflow: its home side). Null: the side of this frame.</param>
-    public SessionResult AddFrame(float[] data, int width, int height, double focusMM, double exposureS, int? calibrationSide = null) {
+    /// <param name="timeS">start of the exposure (s, any steady clock), for the shake protection's drift limit; null: the
+    /// frames are taken as <see cref="StabilityOptions.FrameSeconds"/> apart</param>
+    public SessionResult AddFrame(float[] data, int width, int height, double focusMM, double exposureS, int? calibrationSide = null, double? timeS = null) {
         bool nearFocus = Math.Abs(focusMM) < NearFocusMM;
         var an = DonutAnalyzer.AnalyseFrame(data, width, height, buffers: _buffers);
         // ---- which side of focus: the caller's view (fc), corrected from the frame itself with ReadSide ----
@@ -195,7 +197,7 @@ public sealed class CollimationSession {
         } else {
             // shake protection: drop frames while the telescope moves; restart when the field jumped. Keyed by the
             // caller's focus: it does not change when FocusSign flips.
-            var stab = Stability.Update(new StabilityFrame(fc, FieldShift.FramePoints(an), an.Stats.EdgeSmear, 206265 * PixMM / Scope.F));
+            var stab = Stability.Update(new StabilityFrame(fc, FieldShift.FramePoints(an), an.Stats.EdgeSmear, 206265 * PixMM / Scope.F) { Time = timeS ?? double.NaN });
             if (stab.Reset) ClearWindow();
             double f = fc * FocusSign;
             var samples = nearFocus || !stab.Accept ? new List<DonutSample>() : FieldFit.DonutSamples(an, _frameNo, f, PixMM);

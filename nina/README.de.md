@@ -41,6 +41,8 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 2. **Automatischer Ablauf** (braucht einen Fokussierer): Der Fokussierer tastet sich an die Donutgröße heran, dann fährt **Phase 1** abwechselnd auf ±Defokus (Standard ±3 mm, der Assistent korrigiert ihn), bis Koma, Astigmatismus-Zentrum und Tilt auf ein Viertel ihrer Toleranz bekannt sind, und kalibriert die Referenz für eine Seite. **Phase 2** lässt den Fokussierer extrafokal stehen, während du drehst; ist das Teleskop 3 Bilder lang ruhig, wird die andere Seite nachgemessen. „Neu vermessen“ startet Phase 1 neu.
 3. **Manuell / ohne Fokussierer:** Du defokussierst von Hand; nach 3 Bildern fordert dich das Banner auf, durch den Fokus zu drehen. Das Plugin liest die Seite aus dem Bild (Parallaxe des Blendenschattens; ein RC hat keine feldlineare Koma, deshalb klappt das bei jedem Defokus). Vertauschte Seiten werden erkannt und korrigiert.
 4. Schrauben nach der Liste drehen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen): Der Hauptspiegel geht dort zum Fangspiegel, der Fangspiegel zum Hauptspiegel, der Tilter drückt die Kamera weg. Der **Wackelschutz** verwirft Bilder, solange das Teleskop schwingt, und startet das Fenster nach einem Feldsprung neu.
+   - Ein langsam wanderndes Feld (ungeführte Montierung, ungenaue Polausrichtung, periodischer Fehler eines Harmonic-Getriebes) verfolgt er bis etwa 0,75″ pro Sekunde, bei 3,5 wie bei 8 s je Bild; nur plötzliche Sprünge gelten als Drehung. Einem schnellen periodischen Fehler (Periode unter etwa 4 min) folgt er bei langem Bildtakt schlechter.
+   - Grenzen: Eine sehr langsam gedrehte Schraube (einige Grad über eine Minute) sieht wie Drift aus, und der **Tilter** verschiebt das Feld gar nicht. Danach **Stop** und **Start** drücken (jeder Start beginnt mit leerem Messfenster) oder „Neu vermessen“.
 
 <img src="../docs/images/nina-banner-states-de.png" width="626" alt="Die drei Banner-Farben: grau „Nicht anfassen: Der Fokussierer misst beide Fokusseiten.“, bernstein „Schrauben nach der Liste drehen, dann loslassen. Die Messung erkennt die Drehung und startet neu.“, grün „Fertig: Koma, Astigmatismus und Bildfeld-Tilt sind in Toleranz.“">
 
@@ -80,7 +82,7 @@ Wichtige Felder in `status`:
 |---|---|
 | `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
 | `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
-| `tests/CollimationRC.Core.Tests` | xUnit, 93 Tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 103 Tests |
 | `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash
@@ -95,7 +97,7 @@ node ../experiments/09_export_fixtures.mjs
 dotnet test -c Release
 ```
 
-Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz, die wiederverwendeten Bildpuffer (gleiches Ergebnis wie frisch), das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
+Die Tests prüfen das RC-Optikmodell gegen JS (Design, Koma, Zentrum, α, γ, T, Bildfeldwölbung, Parallaxe, Jacobi-Matrix, Toleranzen, Schraubenumrechnung), die Messkette für alle drei Messpläne und den kalibrierten einseitigen Weg gegen die JS-Ergebnisse (gleiche Donut-Zahlen, Koma auf 0,1 µm, Zentrum auf 0,05 mm, T auf 0,03 mrad, Fehlerbalken und Schraubendrehungen), die Physik gegen die Wahrheit, den Wackelschutz (auch Drift, langsam gedrehte Schraube, ruhiger periodischer Fehler, Bildtakt, Bild mit zu wenigen Sternen), die wiederverwendeten Bildpuffer (gleiches Ergebnis wie frisch), das Lesen der Fokusseite und das Erkennen vertauschter Seiten, den Ablauf, den Assistenten, Randfälle und den HTTP-Server.
 
 ## Offen
 

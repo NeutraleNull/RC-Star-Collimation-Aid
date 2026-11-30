@@ -13,7 +13,7 @@ Wie ein Ritchey-Chrétien (RC) aus defokussierten Sternen kollimiert wird, wie d
 - **Komafrei ist nicht justiert.** Kippt man den Fangspiegel um seinen komafreien Drehpunkt (rund 18 cm hinter ihm), bleibt das Feld komafrei, aber das Astigmatismus-Zentrum wandert um 4,9 mm pro mrad. Deshalb wird der Astigmatismus über das ganze Feld gemessen.
 - **Welche Schraube was bewirkt** (Raytracer, 8″ f/8): Pro Grad Schraubendrehung erzeugen Haupt- und Fangspiegel etwa gleich viel Koma; das Astigmatismus-Zentrum verschiebt der Fangspiegel 3,5-mal stärker als der Hauptspiegel. Der Kamera-Tilter wirkt nur auf T. Der Solver nutzt das alles über die Jacobi-Matrix des Raytracers; die Faustregel „Fangspiegel für Koma, Hauptspiegel für Astigmatismus“ stimmt nur grob.
 - **Genauigkeit:** 8″ f/8, APS-C, 2″ Seeing, beide Fokusseiten, eine Minute: Koma 0,39 µm, Astigmatismus-Zentrum 0,10 mm, T 0,22 mrad (Mediane). Die Toleranzen sind 2,75 µm, 2,08 mm und 2,97 mrad. Nach einer Korrektur steht das Teleskop bei 0,14, 0,05 und 0,08 der Toleranzen.
-- **Ablauf:** wie im Newton-Schwesterprojekt. Phase 1 vermisst mit dem Fokussierer beide Fokusseiten und kalibriert die Referenz für eine Seite; Phase 2 lässt den Fokussierer stehen, während du drehst, und der Wackelschutz startet die Messung nach jeder Drehung neu.
+- **Ablauf:** wie im Newton-Schwesterprojekt. Phase 1 vermisst mit dem Fokussierer beide Fokusseiten und kalibriert die Referenz für eine Seite; Phase 2 lässt den Fokussierer stehen, während du drehst, und der Wackelschutz startet die Messung nach jeder Drehung neu. Er folgt einer driftenden Montierung (bis 0,86″/s, auch bei 5–8 s je Bild; Tabellen 7.4, 7.5).
 
 ## 1. Physik
 
@@ -120,7 +120,21 @@ Aus dem Newton-Projekt übernommen (`core/workflow.js`, `core/stability.js`):
 
 - **Phase 1** (Vermessen): Der Fokussierer fährt abwechselnd auf +d und −d, bis Koma, Zentrum und T auf ein Viertel ihrer Toleranz bekannt sind (mindestens 4, höchstens 12 Bilder pro Seite). Nebenbei wird die Referenz für eine Seite kalibriert (Schatten, Astigmatismus-Stärke, Vignettierung).
 - **Phase 2** (Justieren): Der Fokussierer bleibt auf der Startseite, während du drehst; sobald das Teleskop 3 Bilder lang ruhig war, kommt die andere Seite wieder dazu.
-- **Wackelschutz:** Bilder, während das Teleskop noch schwingt, werden verworfen; ein Feldsprung nach einer Drehung startet das Messfenster neu.
+- **Wackelschutz:** Bilder, während das Teleskop noch schwingt, werden verworfen; ein Feldsprung nach einer Drehung startet das Messfenster neu. Die Regel ist dieselbe wie im Newton-Projekt (Methode dort, Abschnitt Wackelschutz); hier die RC-Zahlen.
+  - Jedes Bild wird mit dem letzten Bild derselben Fokusposition verglichen: Versatz, auf den sich die meisten Sternpaare der 25 hellsten Donuts einigen. „Ruhig“ heißt höchstens 3″ neben der Stelle, an der das Feld jetzt sein sollte, plus 0,5″ je Bild Alter der Referenz. Nach einer Störung und 2 ruhigen Bildern startet das Fenster neu, wenn das Feld mehr als 6″ neben der Lage vor der Störung steht.
+  - **Feldversatz je Grad Schraube** (Raytracer, `experiments/screw_shift.mjs`; das ganze Feld verschiebt sich gleich):
+
+    | | Hauptspiegel | Fangspiegel | Tilter |
+    |---|---|---|---|
+    | RC 8″ f/8: Feldversatz je Grad | 7,8″ | 10,0″ | 0 |
+    | Koma je Grad (Toleranzen) | 0,18 | 0,18 | 0 |
+    | Zentrum / T je Grad (Toleranzen) | 0,02 / 0 | 0,06 / 0,03 | 0 / 0,01 |
+    | RC 10″ f/8: Feldversatz je Grad | 6,2″ | 8,5″ | 0 |
+
+    Die Sprungschwelle von 6″ entspricht 0,8° am Haupt- bzw. 0,6° am Fangspiegel, also 0,14 bzw. 0,11 Toleranzen Koma. Kleinere Drehungen bleiben unbemerkt und ändern die Justage kaum. Die Schwellen aus dem Newton-Projekt passen damit auch für das RC.
+  - **Tilter:** Er kippt die Kamera um die Sensormitte und verschiebt das Feld nicht. Eine Tilter-Drehung startet das Fenster deshalb nie neu, mit und ohne Driftverfolgung. Sie ändert aber auch wenig: 1° sind 0,01 Toleranzen T, merklich wird es erst ab etwa 25°. Das Fenster (20 Bilder) mischt danach bis zu etwa 70 s lang alten und neuen Tilt. Abhilfe: nach dem Tilter Stop und Start drücken (jeder Start beginnt mit leerem Fenster) oder „Neu vermessen“.
+  - **Drift:** Eine ungeführte Montierung, eine ungenaue Polausrichtung oder der periodische Fehler (PE) des Antriebs verschiebt das Feld langsam. Die Geschwindigkeit (″/s) ist der Median der letzten 5 Verschiebungen unverschmierter Bilder, jeweils geteilt durch die Zeit seit dem Vergleichsbild; jeder Vergleich zieht die seit dem Vergleichsbild erwartete Drift ab. Dafür bekommt jedes Bild seine Aufnahmezeit mit (Plugin: Stoppuhr vor der Aufnahme; ohne Zeit gelten 3,5 s je Bild). Als Drift gelten höchstens 0,86″/s; nach den ersten 5 Schätzungen darf sie sich nur so schnell ändern, wie das Feld mit 0,0245″/s² beschleunigt. Eine Montierung bleibt darunter (PE ±20″ über 288 s: 0,0095″/s²), eine zügig gedrehte Schraube nicht.
+  - **Verschmieren** wird über die gemeinsame Richtung der Kantenverbreiterung gemessen (`stats.edgeSmear`). Eine gleichmäßige Drift verschmiert die RC-Donuts kaum (gerenderte Bilder, Binning 2, 2″ Seeing, 3 mm Defokus: in Ruhe im Median 0,16 px, bei 1″/s Drift 0,20 px, bei 2″/s 0,49 px; Schwelle 0,3 px über der eigenen Grundlinie). Bei 0,5–0,75″/s Drift wird deshalb kein Bild wegen Verschmierung verworfen.
 - **Fokusseite aus dem Bild** (ohne Fokussierer): Die Schattenparallaxe G dreht mit der Fokusseite, eine feldlineare Koma nicht. Beim RC, der keine feldlineare Koma hat, klappt das bei jedem Defokus, ohne den Vergleich auf ähnlich große Donuts zu beschränken. Simulator (`experiments/focus_side.mjs`, 2 Seeds, 3 Referenzbilder bei +3 mm, dann Einzelbilder bei ±1,5…5 mm):
 
   | | richtig | unentschieden | falsch | vertauschte Seiten erkannt |
@@ -190,7 +204,7 @@ Pro Lauf: Phase 1 bis zum Genauigkeitsziel, dann „Empfehlung drehen“ mit ±2
 | Phase 1: Koma / Zentrum / T | 0,62 µm / 0,30 mm / 0,39 mrad | 0,61 µm / 0,24 mm / 0,53 mrad |
 | eine Seite, 3 Bilder, kalibriert: Koma / Zentrum | 0,89 µm / 0,68 mm | 1,04 µm / 0,58 mm |
 | eine Seite, 3 Bilder, nur Modellreferenz: Koma / Zentrum | 1,13 µm / 0,66 mm | 1,16 µm / 0,60 mm |
-| nach dem Nachmessen der anderen Seite: Koma / Zentrum / T | 0,58 µm / 0,22 mm / 0,34 mrad | 0,54 µm / 0,19 mm / 0,34 mrad |
+| nach dem Nachmessen der anderen Seite: Koma / Zentrum / T | 0,59 µm / 0,22 mm / 0,35 mrad | 0,54 µm / 0,19 mm / 0,34 mrad |
 | nach einer Drehung (Median, Toleranzen): Koma / Zentrum / T | 0,85 / 0,17 / 0,18 | 0,9 / 0,13 / 0,19 |
 | in allen Toleranzen nach einer Drehung | 9 von 12 | 9 von 12 |
 | Drehung erkannt, Messung neu gestartet | 11 von 12 | 12 von 12 |
@@ -199,6 +213,53 @@ Pro Lauf: Phase 1 bis zum Genauigkeitsziel, dann „Empfehlung drehen“ mit ±2
 - Mit nur 3 Bildern auf einer Seite bringt die kalibrierte Referenz wenig; die einseitigen Werte liegen bei etwa einem Drittel der Toleranzen, genug als Live-Rückmeldung beim Drehen. Die Kalibrierung lohnt sich bei längeren einseitigen Fenstern (offline: Zentrum 0,12 mm statt 0,4–0,5 mm unkalibriert).
 - Nach einer Drehung mit 20 % Handfehler sind etwa drei Viertel der Läufe in allen Toleranzen; die Koma, die bei 2–3 Toleranzen startet, braucht manchmal eine zweite Runde.
 - Wackelschutz: Jede Drehung kostete 3 Bilder (Median).
+
+### 7.4 Wackelschutz mit Drift, synthetisch (`drift_stability.mjs`, Binning 2, je 10 Läufe à 10 min)
+
+Ohne Rendern, nur `core/stability.js`: Sternpositionen mit 0,5″ Seeing-Zittern je Bild, Verschmieren wie in gerenderten RC-Bildern gemessen (Abschnitt 5). Links ohne Driftverfolgung (0.1.0), rechts die neue Regel. „Erkannt“ heißt: Neustart während der Drehung oder in den 8 Bildern danach. Automatischer Ablauf, wenn nicht anders angegeben.
+
+| | 3,5 s je Bild | 5 s je Bild | 8 s je Bild |
+|---|---|---|---|
+| Drift 0,5″/s: verworfen | 68 → 1 % | 98 → 3 % | 97 → 4 % |
+| Drift 0,75″/s: verworfen | 99 → 2 % | 98 → 3 % | 97 → 4 % |
+| PE ±20″/288 s (+0,1″/s): verworfen | 20 → 1 % | 45 → 3 % | 72 → 16 % |
+| PE ±20″/200 s: verworfen | 48 → 2 % | 68 → 10 % | 81 → 80 % |
+| PE ±10″/120 s: verworfen | 33 → 3 % | 60 → 30 % | 73 → 80 % |
+| PE ±20″/120 s: verworfen | 75 → 76 % | 82 → 84 % | 95 → 90 % |
+| Drift 0,5″/s + Haupt 1° (7,8″): erkannt | 8 → 6 von 10 | 0 → 7 | 0 → 9 |
+| Drift 0,5″/s + Fang 1° (10″): erkannt | 8 → 10 | 0 → 10 | 0 → 10 |
+| Fang 3° gleichmäßig in 40 s: erkannt | 10 → 5 | 10 → 10 | 10 → 10 |
+| Haupt 5° gleichmäßig in 60 s: erkannt | 10 → 0 | 10 → 6 | 10 → 10 |
+| PE ±20″/288 s + Haupt 5° in 60 s: verworfen, erkannt | 27 → 6 %, 10 → 0 | 51 → 19 %, 0 → 7 | 75 → 41 %, 8 → 0 |
+| dasselbe, manuell | 8 → 2 %, 10 → 1 | 21 → 5 %, 10 → 4 | 55 → 18 %, 0 → 10 |
+
+- **Drift und langsamer PE** werden bei jedem Bildtakt verfolgt. Vorher verwarf der Vergleich mit der alten Feldlage ab etwa 0,3–0,5″/s fast alle Bilder, und eine Drehung fiel dann nicht mehr als Sprung auf.
+- **Gleichmäßig gedrehte Schraube ohne Wackeln:** Die Driftverfolgung hält sie für Drift. Am Hauptspiegel verschieben 5° in 60 s das Feld im Mittel um 0,65″/s und beschleunigen es mit bis zu 0,065″/s²; die Beschleunigungsgrenze (0,0245″/s²) fängt das bei 3,5 s je Bild nicht. In gerenderten Bildern mit der Hand am Tubus wackelt das Teleskop dabei, und die Drehung wird erkannt (Tabelle 7.5).
+  - Eine strengere Grenze hilft hier nur synthetisch: Bei 0,016 bzw. 0,012″/s² (0,2 bzw. 0,15″ je Bild² bei 3,5 s) werden 8 bzw. 10 von 10 erkannt. Dafür verwirft sie bei PE ±10″/120 s 14 bzw. 27 % statt 2,5 % und bei ±20″/200 s 3 bzw. 18 % statt 2 %.
+- **Schneller PE bei langem Takt** (8 s, ±20″/200 s und ±10″/120 s) wird wie im Newton-Projekt nicht verfolgt: Der Median der letzten 5 Proben hinkt zu weit hinterher. ±20″ in 120 s liegt schon bei 3,5 s über der Beschleunigungsgrenze.
+- **PE und langsame Drehung bei 8 s:** Im automatischen Ablauf wird die Drehung nicht rechtzeitig erkannt (0 von 10, wie im Newton-Projekt), im manuellen 10 von 10.
+
+### 7.5 Wackelschutz im Stresstest (`stability_stress.mjs`, gerenderte Bilder, Binning 2, 3,5 s je Bild)
+
+Gerenderte Bilder (Raytracer und Phasenschirm-Seeing), ausgewertet von der ganzen Messkette. Die Hand dreht mit Spiel, Nachkriechen und Wackeln, die Montierung driftet, gibt nach oder hat PE. Je Szenario 3 Läufe, die langsamen Drehungen 6. Gezählt ab der Berührung; links ohne Driftverfolgung (0.1.0), rechts die neue Regel.
+
+| Szenario | verworfen (automatisch / manuell) | unnötige Neustarts je Lauf | nötiger Neustart | max. Koma-Fehler ab 5 Bildern (Toleranzen) |
+|---|---|---|---|---|
+| Ruhe | 2 / 2 % → 2 / 2 % | 0 → 0 | – | 0,28 → 0,28 |
+| Drift 0,5″/s + PE ±20″/288 s | 41 / 26 % → 5 / 7 % | 5,3 / 3,7 → 0 | – | 0,46 → 0,30 |
+| Drift 0,75″/s | 100 / 56 % → 5 / 5 % | 0 / 16 → 0 | – | – / 0,44 → 0,27 |
+| Drift + PE + Gefummel (Fang ±, Haupt ±) | 35 / 18 % → 18 / 17 % | 0,7 / 0 → 0 | 6/6 → 6/6 | 0,27 → 0,35 |
+| Drift 0,5″/s + Fang 3° in 40 s | 77 / 31 % → 28 / 26 % | 2,7 / 0 → 0 | 6/6 → 6/6 | 0,33 → 0,36 |
+| Haupt 5° gleichmäßig in 60 s | 34 / 31 % → 35 / 34 % | 0 → 0 | 12/12 → 12/12 | 0,60 → 0,67 |
+| Fang 3° gleichmäßig in 40 s | 29 / 26 % → 29 / 26 % | 0 → 0 | 12/12 → 12/12 | 0,58 → 0,58 |
+
+- **Ohne Drift** entscheidet die neue Regel wie die alte: Haupt 3° in 2 s, +20°/−4°, Fang-Vierteldrehung, Gefummel, Hand am Tubus, Windböen, Seeing-Schub und Wolke Bild für Bild gleich; bei Fang 0,3° und beim Nachrutschen werden einige Bilder weniger verworfen.
+- **Grenzen, mit und ohne Driftverfolgung gleich:** Ein Tilter-Dreh (60° in 4 s) verschiebt das Feld nicht und startet nichts neu; alte Bilder bleiben bis zu 72 s im Fenster. Gibt die Montierung genau gegen den Feldversatz einer Drehung nach, sind es bis zu 74 s.
+- **Grenze 0,016″/s² statt 0,0245″/s²:** in allen gerenderten Läufen dieselben Entscheidungen.
+- **C# gegen JS:** 114 Läufe mit 8.370 Bildern durch beide Kerne, 0 abweichende Entscheidungen (Zustand, Annahme, Neustart, Messplan, Fenster); Koma, Zentrum und T auf 0,000 Toleranzen gleich.
+- **Simulator:** Die Montierung dreht die Sternrichtungen selbst; sobald sie seit dem letzten Raytrace um 2″ weitergewandert ist, werden die Sterne neu verfolgt, der Rest ist Bildbewegung. Als reine Bildbewegung behielten die Donuts die Gestalt ihres alten Feldpunkts, und mit der Bildfeldwölbung des RC entstand nach einigen Minuten Drift ein scheinbarer Fehler von T um mehrere Toleranzen.
+
+**Parameter:** dieselben wie im Newton-Projekt (3″ / 6″ je Vergleich, 0,5″ je Bild Alter, höchstens 0,86″/s Drift, 0,0245″/s² Beschleunigung). Die Sprungschwelle entspricht 0,8° am Haupt- und 0,6° am Fangspiegel, also 0,14 bzw. 0,11 Toleranzen Koma. Eine strengere Beschleunigungsgrenze würde nur die gleichmäßig und ohne Wackeln gedrehte Schraube besser erkennen, kostet aber bei schnellerem PE Bilder und änderte im Stresstest nichts.
 
 ## 8. Einbindung in N.I.N.A. und Touch 'N' Stars
 
@@ -226,6 +287,9 @@ Pro Lauf: Phase 1 bis zum Genauigkeitsziel, dann „Empfehlung drehen“ mit ±2
 | `experiments/budget_mc.mjs`, `budget_summary.mjs` | Bedingungen, Sensoren, Modellfehler, Messpläne (Tabellen 7.1, 7.2) |
 | `experiments/two_phase.mjs` | automatischer Ablauf mit Wackelschutz und Kalibrierung (Tabelle 7.3) |
 | `experiments/focus_side.mjs` | Fokusseite aus dem Bild und Erkennen vertauschter Seiten (Abschnitt 5) |
+| `experiments/screw_shift.mjs` | Feldversatz, Koma, Zentrum und T je Grad Schraube (Abschnitt 5) |
+| `experiments/drift_stability.mjs` | Wackelschutz mit Drift, synthetisch: verworfene Bilder, erkannte Drehungen (Tabelle 7.4) |
+| `experiments/stability_stress.mjs`, `stability_stress_summary.mjs` | Stresstest des Wackelschutzes auf gerenderten Bildern, mit dem C#-Kern über `experiments/stress_harness` (Tabelle 7.5) |
 | `experiments/09_export_fixtures.mjs` | Testbilder und Referenzergebnisse für die C#-Tests |
 | `experiments/10_tns_locales.mjs` | Touch-'N'-Stars-Texte aus dem Assistenten |
 
