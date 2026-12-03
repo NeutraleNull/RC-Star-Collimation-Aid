@@ -46,7 +46,7 @@ public class CollimationVM : DockableVM {
     string _scopeKey;
     ScopeConfig _lastScope;
     BitmapSource _lastPreviewSource;
-    volatile bool _resetRequested, _flipRequested, _remeasureRequested, _distanceChanged;
+    volatile bool _turnedRequested, _flipRequested, _remeasureRequested, _distanceChanged;
     int _resetNoteFrames;
     Func<string, string> _statusFn = l => Strings.Get(l, "stReady");
 
@@ -65,7 +65,7 @@ public class CollimationVM : DockableVM {
         ImageGeometry = g;
         StartCommand = new AsyncRelayCommand(() => Start(), () => !IsRunning);
         StopCommand = new RelayCommand(Stop, () => IsRunning);
-        ResetCommand = new RelayCommand(RequestReset);
+        TurnedCommand = new RelayCommand(RequestTurned);
         FlipCommand = new RelayCommand(RequestFlip, () => !AutoActive);
         RemeasureCommand = new RelayCommand(RequestRemeasure);
         ApplyTipCommand = new RelayCommand<TipRow>(t => ApplyTip(t?.Tip));
@@ -116,6 +116,7 @@ public class CollimationVM : DockableVM {
             if (e.PropertyName is null or nameof(PluginSettings.Workflow)) {
                 RaisePropertyChanged(nameof(AutoSelected)); RaisePropertyChanged(nameof(ManualSelected));
                 (FlipCommand as RelayCommand)?.NotifyCanExecuteChanged();
+                _stopNote = null;
                 if (!IsRunning) { UpdateWorkflowTexts(); UpdateFlow(); }
             }
             if (e.PropertyName is null or nameof(PluginSettings.HasTilter)) {
@@ -146,7 +147,7 @@ public class CollimationVM : DockableVM {
     public Strings Texts => S;
     public ICommand StartCommand { get; }
     public ICommand StopCommand { get; }
-    public ICommand ResetCommand { get; }
+    public ICommand TurnedCommand { get; }
     public ICommand FlipCommand { get; }
     public ICommand RemeasureCommand { get; }
     public ICommand ApplyTipCommand { get; }
@@ -205,7 +206,7 @@ public class CollimationVM : DockableVM {
             int nCur = cur > 0 ? a : b, nOther = cur > 0 ? b : a;
             bool manualMeasuring = !auto && !_reachedAdjust && Math.Min(a, b) < ManualFramesPerSide;
             if (!IsRunning) {
-                step = 1; kind = 0; hint = auto ? S["hintPrepAuto"] : S.F("hintPrepManual", dist);
+                step = 1; kind = 0; hint = _stopNote != null ? _stopNote(lang) : auto ? S["hintPrepAuto"] : S.F("hintPrepManual", dist);
             } else if (auto && _workflow?.Phase == WorkflowPhase.Measure) {
                 step = 2; kind = 1; hint = S["hintMeasureAuto"];
             } else if (!auto && _sideUnclear) {
@@ -329,7 +330,12 @@ public class CollimationVM : DockableVM {
         try { return _focuser.GetInfo()?.Connected == true; } catch (Exception) { return false; }
     }
 
-    public void RequestReset() { _resetRequested = true; SetStatus("stResetRequested"); }
+    /// <summary>"I turned a screw": nothing to restart while no measurement runs.</summary>
+    public void RequestTurned() {
+        if (!IsRunning) return;
+        _turnedRequested = true;
+        SetStatus("stResetRequested");
+    }
     public void RequestFlip() { _flipRequested = true; }
     public void RequestRemeasure() {
         _remeasureRequested = true;
@@ -355,6 +361,8 @@ public class CollimationVM : DockableVM {
     /// interface nobody may sit at the N.I.N.A. computer: the start is refused instead.</param>
     public async Task Start(bool interactive = true) {
         if (IsRunning) return;
+        _stopNote = null;
+        UpdateFlow();
         try {
             if (!await EnsureTracking(interactive)) return;
             await Run();
@@ -431,7 +439,7 @@ public class CollimationVM : DockableVM {
         // stop and start the screws may have been turned without any frame showing it, and old frames mixed with new
         // ones gave a wrong both-side fit (and with it a wrong one-side calibration) in the VM test
         _session?.Reset();
-        _remeasureRequested = false; _distanceChanged = false;
+        _turnedRequested = false; _remeasureRequested = false; _distanceChanged = false;
         RefreshWorkflowState();
         // the automatic plan moves the focuser away from best focus: put it back when the loop ends,
         // even if the plan was switched to manual meanwhile
@@ -503,7 +511,7 @@ public class CollimationVM : DockableVM {
                 }
                 CurrentFocusMM = focusMM;
                 // "I turned a screw": new window; the shake protection keeps the learnt drift as its start value
-                if (_resetRequested) { _resetRequested = false; _session?.Restart(); }
+                if (_turnedRequested) { _turnedRequested = false; _session?.Restart(); _workflow.Turned(); }
 
                 // ---- capture ----
                 short bin = CaptureBinning(cam);
@@ -543,7 +551,8 @@ public class CollimationVM : DockableVM {
                 _session.SetScrews(scope.PrimaryScrews, scope.SecondaryScrews, scope.TilterScrews);
                 _session.Target = Settings.Target;
                 _session.DesignSeeingArcsec = Settings.DesignSeeingArcsec; // recomputes the tolerances, keeps the model
-                _session.Window = Settings.WindowFrames;
+                _session.Window = _workflow.Window = Settings.WindowFrames;
+                _session.KeepSides = _workflow.KeepSides;
                 _session.SeeingFwhmArcsec = Settings.SeeingArcsec;
                 _session.Lang = S.Lang;
                 // without a focuser the user moves through focus by hand: the frames themselves tell the side
@@ -614,6 +623,14 @@ public class CollimationVM : DockableVM {
                     _api.Publish();
                     _broadcast.Publish(res, WorkflowState, IsRunning, CurrentFocusMM);
                 });
+                if (_workflow.Failure is string why) {
+                    // phase 1 does not get anywhere: stop instead of moving the focuser on and on, and say why
+                    int frames = _workflow.Frames, dropped = _workflow.Dropped, donuts = _workflow.MedianDonuts;
+                    _stopNote = l => why == "shake" ? Strings.F(l, "failShake", frames, dropped) : Strings.F(l, "failDonuts", frames, donuts);
+                    Logger.Warning($"RC-Kollimation: phase 1 stopped ({why}) after {frames} frames, {dropped} dropped, {donuts} donuts per frame (median)");
+                    Notification.ShowWarning(S["title"] + ": " + _stopNote(S.Lang));
+                    break;
+                }
             }
         } catch (OperationCanceledException) {
         } catch (Exception ex) {
@@ -628,7 +645,7 @@ public class CollimationVM : DockableVM {
             _session?.ReleaseBuffers();
             _frameBuf = null;
             IsRunning = false;
-            SetStatus("stStopped");
+            if (_stopNote != null) SetStatus(_stopNote); else SetStatus("stStopped");
             try { _status.StatusUpdate(new ApplicationStatus { Source = Title, Status = "" }); } catch (Exception ex) { Logger.Error(ex); }
             _api.Publish();
         }
@@ -636,6 +653,8 @@ public class CollimationVM : DockableVM {
 
     float[] _frameBuf;
     int _frameErrors;
+    /// <summary>Why the plugin stopped the last run by itself (text per language); null: it did not.</summary>
+    Func<string, string> _stopNote;
     /// <summary>Steady clock for the frame times (the shake protection's drift limit needs the real frame interval).</summary>
     readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     const int MaxFrameErrors = 5;

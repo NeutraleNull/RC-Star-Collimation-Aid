@@ -35,6 +35,8 @@ while (ReadHeader() is string text) {
     // "I turned a screw" before this frame: Restart (the plugin's button), or Reset (forgets the learnt drift too)
     string press = h.TryGetProperty("press", out var pr) && pr.ValueKind == JsonValueKind.String ? pr.GetString() : null;
     if (press == "restart") session.Restart(); else if (press == "reset") session.Reset();
+    // automatic workflow: at rest the window keeps both sides
+    session.KeepSides = h.TryGetProperty("keep", out var kp) && kp.ValueKind == JsonValueKind.True;
     var r = session.AddFrame(data, w, ht, h.GetProperty("focus").GetDouble(), h.GetProperty("exp").GetDouble(), cal, time);
     var s = r.Stability;
     output.WriteLine(JsonSerializer.Serialize(new {

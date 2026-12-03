@@ -225,7 +225,7 @@ class CsCore {
     if (pixels) ok = this.p.stdin.write(Buffer.from(pixels.buffer, pixels.byteOffset, pixels.byteLength));
     if (!ok) await new Promise((r) => this.p.stdin.once('drain', r));
   }
-  frame(k, fr, focus, cal, time, press = null) { return this._send({ k, W: fr.W, H: fr.H, focus, exp: EXP, cal: cal ?? null, time, press }, fr.data); }
+  frame(k, fr, focus, cal, time, h = {}) { return this._send({ k, W: fr.W, H: fr.H, focus, exp: EXP, cal: cal ?? null, time, ...h }, fr.data); }
   async close() { this.p.stdin.end(); await this.done; return this.lines; }
 }
 // same mapping as experiments/09_export_fixtures.mjs
@@ -296,9 +296,11 @@ export async function run(name, wf, seed, { cs = false, variant = 'new' } = {}) 
     const press = H.presses.some((tp) => tp > tPrev && tp <= e.atm.t) ? (variant === 'reset' ? 'reset' : 'restart') : null;
     tPrev = e.atm.t;
     if (press === 'restart') e.session.restart(); else if (press === 'reset') e.session.reset(true);
+    if (press) e.workflow.turned();
+    const keep = e.session.keepSides = e.workflow.keepSides;
     const m = e.session.addFrame(an, { id: k, focus, exp: EXP, pixMM: r.scope.pixMM, calSide: cal, time: e.atm.t });
     e.workflow.update(e.session, m, focus, tol);
-    if (core) await core.frame(k, fr, focus, cal, e.atm.t, press);
+    if (core) await core.frame(k, fr, focus, cal, e.atm.t, { press, keep });
     const stale = e.session.frames.filter((f) => diff(frameTruth.get(f.id), now) > 0.25).length;
     const dropped = m.stability.reset ? Math.max(0, ...window0.map((id) => diff(frameTruth.get(id), now))) : null;
     const meas = m.meas;

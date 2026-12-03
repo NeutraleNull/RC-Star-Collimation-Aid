@@ -111,7 +111,7 @@ export class SimEngine {
     }, 99 + this.frameNo + 7919 * this.seed);
   }
 
-  reset(withStability = false) { this.session.reset(withStability); }
+  reset(withStability = false) { this.session.reset(withStability); this.workflow.turned(); }
 
   /** Imaging tolerances (core/solver.js tolerances(), 2" design seeing). */
   tolerance() { return this.session.model.tol; }
@@ -205,6 +205,7 @@ export class SimEngine {
     });
     const tol = this.tolerance();
     this.workflow.update(this.session, m, focus, tol);
+    this.session.keepSides = this.workflow.keepSides;
     this.frameNo++;
     const { measMode, meas, est, advice, nearFocus, stability: stab } = m;
     if (advice) this.lastAdvice = advice;

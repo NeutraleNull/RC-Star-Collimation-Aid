@@ -38,7 +38,7 @@ Test guide for beta testers: [TESTING.md](TESTING.md).
 ## Usage
 
 1. Slew to a rich star field with stars out to the corners, focus, press **Start**. If the mount is not tracking, the plugin asks to switch tracking on. Every start begins with an empty measurement window (the one-side calibration is kept): screws turned while the plugin was stopped leave no trace in old frames.
-2. **Automatic workflow** (needs a focuser): the focuser probes the donut size, then **phase 1** alternates between ±defocus (default ±3 mm, the assistant corrects it) until coma, astigmatism centre and tilt are known to a quarter of their tolerance, and calibrates the one-side reference. **Phase 2** keeps the focuser on the extrafocal side while you turn; once the telescope is calm for 3 frames, the other side is measured again. “Measure again” restarts phase 1.
+2. **Automatic workflow** (needs a focuser): the focuser probes the donut size, then **phase 1** alternates between ±defocus (default ±3 mm, the assistant corrects it) until coma, astigmatism centre and tilt are known to a quarter of their tolerance, at the latest when the measurement window is full (10 frames per side), and calibrates the one-side reference. After 48 frames without a measurement from both sides the run stops, the focuser returns to focus, and the banner says why. **Phase 2** keeps the focuser on the extrafocal side while you turn; once the telescope is calm for 3 frames, the other side is measured again. When both sides are complete the focuser rests; every 30 frames, and after a shake without a field jump, it measures the other side anew in one go. “Measure again” restarts phase 1.
 3. **Manual / without a focuser:** you defocus by hand; after 3 frames the banner asks you to turn through focus. The plugin reads the side from the image (parallax of the baffle shadow; an RC has no field-linear coma, so this works at any defocus). Swapped sides are detected and corrected.
 4. Turn the screws as listed. **In ↻** = push screw in (loosen the pull screw first): the primary moves towards the secondary there, the secondary towards the primary, the tilter pushes the camera away. The **shake protection** discards frames while the telescope swings and restarts the window after a field jump.
    - It follows a slowly wandering field (unguided mount, imprecise polar alignment, periodic error of a harmonic drive) up to about 0.75" per second, at 3.5 as at 8 s per frame; only sudden jumps count as a turn. It follows a fast periodic error (period under about 4 min) less well at long frame intervals.
@@ -82,7 +82,7 @@ Important fields in `status`:
 |---|---|
 | `src/CollimationRC.Core` | measurement core without N.I.N.A. (net8.0): RC ray tracer, donut analysis, field models (coma, astigmatism, size), solver, shake protection, assistant (DE/EN), session, workflow, HTTP server |
 | `src/CollimationRC.Plugin` | plugin (net8.0-windows, WPF): manifest, dock panel with the measurement loop, texts DE/EN, settings per profile, HTTP binding, Advanced API bridge |
-| `tests/CollimationRC.Core.Tests` | xUnit, 107 tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 124 tests |
 | `touch-n-stars/` | Touch 'N' Stars page |
 
 ```bash

@@ -38,7 +38,7 @@ Testanleitung für Betatester: [TESTEN.md](TESTEN.md).
 ## Bedienung
 
 1. Ein sternreiches Feld mit Sternen bis in die Ecken anfahren, scharfstellen, **Start** drücken. Führt die Montierung nicht nach, fragt das Plugin, ob es die Nachführung einschalten soll. Jeder Start beginnt mit leerem Messfenster (die Kalibrierung für eine Seite bleibt): Schrauben, die bei gestopptem Plugin gedreht wurden, hinterlassen keine Spur in alten Bildern.
-2. **Automatischer Ablauf** (braucht einen Fokussierer): Der Fokussierer tastet sich an die Donutgröße heran, dann fährt **Phase 1** abwechselnd auf ±Defokus (Standard ±3 mm, der Assistent korrigiert ihn), bis Koma, Astigmatismus-Zentrum und Tilt auf ein Viertel ihrer Toleranz bekannt sind, und kalibriert die Referenz für eine Seite. **Phase 2** lässt den Fokussierer extrafokal stehen, während du drehst; ist das Teleskop 3 Bilder lang ruhig, wird die andere Seite nachgemessen. „Neu vermessen“ startet Phase 1 neu.
+2. **Automatischer Ablauf** (braucht einen Fokussierer): Der Fokussierer tastet sich an die Donutgröße heran, dann fährt **Phase 1** abwechselnd auf ±Defokus (Standard ±3 mm, der Assistent korrigiert ihn), bis Koma, Astigmatismus-Zentrum und Tilt auf ein Viertel ihrer Toleranz bekannt sind, spätestens wenn das Messfenster voll ist (10 Bilder je Seite), und kalibriert die Referenz für eine Seite. Nach 48 Bildern ohne Messung von beiden Seiten stoppt der Lauf, der Fokussierer fährt in den Fokus zurück, und das Banner nennt den Grund. **Phase 2** lässt den Fokussierer extrafokal stehen, während du drehst; ist das Teleskop 3 Bilder lang ruhig, wird die andere Seite nachgemessen. Sind beide Seiten vollständig, ruht der Fokussierer; alle 30 Bilder und nach einem Wackeln ohne Feldsprung misst er die andere Seite in einem Zug neu. „Neu vermessen“ startet Phase 1 neu.
 3. **Manuell / ohne Fokussierer:** Du defokussierst von Hand; nach 3 Bildern fordert dich das Banner auf, durch den Fokus zu drehen. Das Plugin liest die Seite aus dem Bild (Parallaxe des Blendenschattens; ein RC hat keine feldlineare Koma, deshalb klappt das bei jedem Defokus). Vertauschte Seiten werden erkannt und korrigiert.
 4. Schrauben nach der Liste drehen. **rein ↻** = Druckschraube rein (Zugschraube vorher lösen): Der Hauptspiegel geht dort zum Fangspiegel, der Fangspiegel zum Hauptspiegel, der Tilter drückt die Kamera weg. Der **Wackelschutz** verwirft Bilder, solange das Teleskop schwingt, und startet das Fenster nach einem Feldsprung neu.
    - Ein langsam wanderndes Feld (ungeführte Montierung, ungenaue Polausrichtung, periodischer Fehler eines Harmonic-Getriebes) verfolgt er bis etwa 0,75″ pro Sekunde, bei 3,5 wie bei 8 s je Bild; nur plötzliche Sprünge gelten als Drehung. Einem schnellen periodischen Fehler (Periode unter etwa 4 min) folgt er bei langem Bildtakt schlechter.
@@ -82,7 +82,7 @@ Wichtige Felder in `status`:
 |---|---|
 | `src/CollimationRC.Core` | Messkern ohne N.I.N.A. (net8.0): RC-Raytracer, Donut-Auswertung, Feldmodelle (Koma, Astigmatismus, Größe), Solver, Wackelschutz, Assistent (DE/EN), Session, Ablauf, HTTP-Server |
 | `src/CollimationRC.Plugin` | Plugin (net8.0-windows, WPF): Manifest, Panel mit Messschleife, Texte DE/EN, Einstellungen pro Profil, HTTP-Anbindung, Advanced-API-Brücke |
-| `tests/CollimationRC.Core.Tests` | xUnit, 107 Tests |
+| `tests/CollimationRC.Core.Tests` | xUnit, 124 Tests |
 | `touch-n-stars/` | Touch-'N'-Stars-Seite |
 
 ```bash
